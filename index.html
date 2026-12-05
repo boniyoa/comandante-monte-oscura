@@ -1720,6 +1720,7 @@ function testVuelta(ts){
   const x=T,{sec,song,modo,paso,bus}=x,v=x.vuelta,fin=ts+song.bars*16*paso,guiaSon=sec.querySelector(".js-tguia").checked;
   const rects=[...sec.querySelectorAll(".nr")],fb=sec.querySelector(".js-tfb");
   for(let k=0;k<song.bars*16;k+=4)tClick(bus,ts+k*paso,k%16===0);
+  if(v>0)testProg(ts,()=>{if(T===x)fb.textContent="¡Ya!";});
   const nuevas=song.notas.map(([s,st,d],i)=>({t:ts+s*paso,m:song.base+st,d:d*paso,res:null,el:rects[i],v}));
   x.notas.push(...nuevas);
   testProg(ts,()=>{x.t0=ts;if(v>0){rects.forEach(r=>r.classList.remove("ok","casi","mal","perdida"));}});
@@ -1728,14 +1729,20 @@ function testVuelta(ts){
     testProg(n.t,()=>{luzKb(n.m,"key-target",false);luzKb(n.m,"key-lit",true);n.el.classList.add("on");hlStaff(sec.querySelector(".js-staff"),i);
       if(i===0&&v===0)fb.textContent="¡Ya!";
       // La siguiente nota (también la primera de la vuelta siguiente) se marca en rosa
-      const sig=nuevas[i+1]||(x.sec.querySelector(".js-tloop").checked?{m:nuevas[0].m}:null);
+      const sig=nuevas[i+1]||null;
       if(modo==="prueba"&&sig&&T===x)luzKb(sig.m,"key-target",true);});
     testProg(n.t+n.d*.85,()=>{luzKb(n.m,"key-lit",false);n.el.classList.remove("on");});
   });
   // Un poco antes del final decide: otra vuelta (Loop) o terminar. El interruptor se lee en ese momento.
   x.timers.push(setTimeout(()=>{
     if(T!==x)return;
-    if(sec.querySelector(".js-tloop").checked){x.vuelta++;testVuelta(fin);testProg(fin-.05,()=>testNota(v,true));}
+    // Loop: entre vuelta y vuelta suena otra vez el compás de cuenta (4 clics) y la cuenta atrás 4-3-2-1
+    if(sec.querySelector(".js-tloop").checked){x.vuelta++;const sig=fin+16*paso;
+      testProg(fin-.05,()=>testNota(v,true));
+      for(let k=0;k<16;k+=4)tClick(bus,fin+k*paso,k===0);
+      for(let b=0;b<4;b++)testProg(fin+b*4*paso,()=>{if(T!==x)return;fb.textContent=String(4-b);fb.className="fb-main js-tfb";
+        if(b===0){x.t0=sig;rects.forEach(r=>r.classList.remove("ok","casi","mal","perdida"));if(modo==="prueba")luzKb(song.base+song.notas[0][1],"key-target",true);}});
+      testVuelta(sig);}
     else testProg(fin+.1,testFin);
   },Math.max(0,(fin-.3-ctx.currentTime)*1000)));
 }
