@@ -125,6 +125,7 @@ kbd{font:500 .85em var(--f-mono);border:1px solid var(--line);border-bottom-widt
 
 /* Pentagrama (Clase 2) */
 .staff svg{display:block;width:100%;height:auto;max-width:560px}
+.tstaff{overflow-x:auto;-webkit-overflow-scrolling:touch}.tstaff svg{max-width:none!important;height:140px!important}
 .staff-big svg{max-width:420px} #st-lector svg{max-width:280px;margin-inline:auto}
 .staff .ln{stroke:var(--ink);stroke-width:1}
 .staff .nh{fill:var(--ink)} .staff .nh.hueca{fill:none;stroke:var(--ink);stroke-width:1.8}
@@ -312,20 +313,19 @@ dt{font-weight:600} dd{margin:0;color:var(--muted)}
     <div class="cal-flash" id="calFlash" aria-hidden="true"></div>
     <div class="transport"><button class="btn primary" type="button" id="calGo">Empezar</button><button class="btn" type="button" id="calFin">Listo</button></div>
   </div>
-  <div class="temario" aria-label="Temario">
-    <button type="button" class="bloque activo" data-b="0">0 · Tu estudio</button>
-    <button type="button" class="bloque activo" data-b="1">1 · Ritmo I</button>
-    <button type="button" class="bloque activo" data-b="2">2 · Teclado y lectura</button>
-    <button type="button" class="bloque" data-b="3">3 · Ritmo II</button>
-    <button type="button" class="bloque" data-b="4">4 · Intervalos</button>
-    <button type="button" class="bloque" data-b="5">5 · Escalas y tonalidad</button>
-    <button type="button" class="bloque" data-b="6">6 · Modos oscuros</button>
-    <button type="button" class="bloque" data-b="7">7 · Acordes</button>
-    <button type="button" class="bloque" data-b="8">8 · Armonía</button>
-    <button type="button" class="bloque" data-b="9">9 · Melodía y contrapunto</button>
-    <button type="button" class="bloque" data-b="10">10 · Diseño de sonido</button>
-    <button type="button" class="bloque" data-b="11">11 · Forma y análisis</button>
-    <button type="button" class="bloque" data-b="12">12 · Componer</button>
+  <div class="temario" aria-label="Temario (unidades de Faber)">
+    <button type="button" class="bloque activo" data-b="0">1 · Introducción</button>
+    <button type="button" class="bloque activo" data-b="1">2 · Do central y pasos</button>
+    <button type="button" class="bloque activo" data-b="2">3 · Saltos y notas guía</button>
+    <button type="button" class="bloque" data-b="3">4 · 4.ª y 5.ª, las dos manos</button>
+    <button type="button" class="bloque" data-b="4">5 · Posición de Do y acorde de Do</button>
+    <button type="button" class="bloque" data-b="5">6 · Corcheas</button>
+    <button type="button" class="bloque" data-b="6">7 · Espacios de la clave de sol</button>
+    <button type="button" class="bloque" data-b="7">8 · Posición de Sol, Sol y Sol7</button>
+    <button type="button" class="bloque" data-b="8">9 · Fa, I-IV-V7 y cifrado</button>
+    <button type="button" class="bloque activo" data-b="9">10 · Sostenidos y bemoles</button>
+    <button type="button" class="bloque" data-b="10">11 · Posición menor, La menor</button>
+    <button type="button" class="bloque" data-b="11">12 · Escala de Do mayor</button>
   </div>
   <div class="bloque-info" id="bloqueInfo" hidden></div>
 </header>
@@ -815,6 +815,137 @@ Tono claro y tranquilo, como un profesor paciente.</pre>
   </details>
 </section>
 
+<!-- ===================== CLASE 3 · UNIDAD 3 (FABER) ===================== -->
+<div class="mision" id="clase3">
+  <span class="label">Clase 3 · Unidad 3 de Faber · Misión</span>
+  <h2>Saltos y notas guía</h2>
+  <p>Hasta ahora leías nota a nota. Desde hoy lees como leen los músicos: <b>por distancias</b>. Mirarás si la siguiente nota sube o baja, y si va a la tecla de al lado (paso) o se salta una (salto). Con eso y unas pocas <b>notas guía</b> que te sabes de memoria, se lee cualquier cosa. Los arpegios de los secuenciadores de Kraftwerk están hechos casi enteros de saltos.</p>
+</div>
+
+<!-- C3 · TÉCNICA DE 3 MINUTOS -->
+<section class="tec" id="tec3" data-cl="3"></section>
+
+<!-- C3 · 1 PASO Y SALTO -->
+<section>
+  <div class="sec-head"><span class="label">Lección 1</span><h2>Paso y salto</h2></div>
+  <div class="cols">
+    <div class="figure"><span class="label">Paso (2.ª)</span><p>De una tecla blanca a <b>la de al lado</b>. En el pentagrama, de una <b>línea a un espacio</b> o de un espacio a una línea. Do → Re es un paso.</p></div>
+    <div class="figure"><span class="label">Salto (3.ª)</span><p><b>Te saltas una tecla</b> blanca. En el pentagrama, de <b>línea a línea</b> o de espacio a espacio. Do → Mi es un salto.</p></div>
+    <div class="figure"><span class="label">Repetida</span><p>La misma nota otra vez. En el pentagrama, a la misma altura. Es lo que más hace un bajo de DAF.</p></div>
+  </div>
+  <div class="figure">
+    <div class="staff staff-big" id="st-ps"></div>
+    <div class="kb"><div id="kb-ps"></div></div>
+    <div class="presets">
+      <button class="btn sm" type="button" data-ps="60,62">Paso: Do → Re</button>
+      <button class="btn sm" type="button" data-ps="60,64">Salto: Do → Mi</button>
+      <button class="btn sm" type="button" data-ps="64,67">Salto: Mi → Sol</button>
+      <button class="btn sm" type="button" data-ps="67,65">Paso: Sol → Fa</button>
+      <button class="btn sm" type="button" data-ps="65,65">Repetida: Fa → Fa</button>
+    </div>
+    <span class="cap">Pulsa un botón: verás las dos notas en el pentagrama y en el teclado, y las oirás. Fíjate: en el salto, las dos notas están las dos en líneas o las dos en espacios.</span>
+  </div>
+</section>
+
+<!-- C3 · 2 NOTAS GUÍA -->
+<section>
+  <div class="sec-head"><span class="label">Lección 2</span><h2>Notas guía</h2></div>
+  <p>No hace falta saberse todas las líneas de memoria. Basta con cinco <b>notas guía</b>, y el resto se lee contando pasos y saltos desde ellas:</p>
+  <div class="cols">
+    <div class="figure">
+      <span class="label">Clave de sol</span>
+      <div class="staff" id="st-guia-sol"></div>
+      <p><b>Do central</b>: rayita debajo del pentagrama. <b>Sol</b>: la segunda línea, donde se enrosca la clave de sol. <b>Do agudo</b>: el tercer espacio.</p>
+    </div>
+    <div class="figure">
+      <span class="label">Clave de fa</span>
+      <div class="staff" id="st-guia-fa"></div>
+      <p><b>Do grave</b>: el segundo espacio. <b>Fa</b>: la cuarta línea, la que queda entre los dos puntos de la clave de fa. <b>Do central</b>: rayita encima del pentagrama.</p>
+    </div>
+  </div>
+  <div class="ref"><b>En Ableton:</b> el Do central es <b>C3</b>, el Do agudo es C4 y el Do grave es C2. Toca cada nota del dibujo para oírla.</div>
+</section>
+
+<!-- C3 · 3 LECTURA POR INTERVALOS -->
+<section>
+  <div class="sec-head"><span class="label">Lección 3 · Lectura y oído</span><h2>¿Paso, salto o repetida?</h2></div>
+  <p>Salen dos notas. Di si la segunda es un paso, un salto o la misma nota. En el modo «Ver», mira el pentagrama. En el modo «Oír», no hay dibujo: solo el sonido. Es el dictado de intervalos del conservatorio.</p>
+  <div class="figure">
+    <div class="presets" role="group" aria-label="Modo">
+      <button class="btn sm" type="button" data-psmodo="ver" aria-pressed="true">Ver</button>
+      <button class="btn sm" type="button" data-psmodo="oir" aria-pressed="false">Oír</button>
+      <button class="btn sm" type="button" data-psmodo="mix" aria-pressed="false">Las dos claves</button>
+    </div>
+    <div class="staff staff-big" id="st-psj"></div>
+    <div class="transport">
+      <button class="btn primary" type="button" id="psNuevo">▶ Nuevas notas</button>
+      <button class="btn" type="button" id="psRep">Repetir</button>
+    </div>
+    <div class="presets" id="psResp">
+      <button class="btn" type="button" data-r="rep">Repetida</button>
+      <button class="btn" type="button" data-r="paso">Paso</button>
+      <button class="btn" type="button" data-r="salto">Salto</button>
+    </div>
+    <div class="feedback" aria-live="polite"><span class="fb-main" id="psFb">—</span><span class="nofocus" id="psInfo">Pulsa «Nuevas notas».</span>
+      <span class="chip">Seguidas: <b id="psRacha">0</b></span><span class="chip">Mejor: <b id="psMejor">0</b></span></div>
+  </div>
+</section>
+
+<!-- C3 · 4 ARPEGIOS -->
+<section>
+  <div class="sec-head"><span class="label">Lección 4 · Las piezas</span><h2>Arpegios: saltos encadenados</h2></div>
+  <p>Encadena dos saltos: Do → Mi → Sol. Eso es un <b>arpegio</b>, las notas de un acorde tocadas una detrás de otra. Es el motor de los secuenciadores: el bajo de «The Model» de Kraftwerk es un arpegio de La menor (La, Do, Mi). Aquí tienes cinco piezas cortas, como en el libro de Faber. Lee el pentagrama mientras suenan: la nota que toca se pone roja.</p>
+</section>
+<section class="piezas" id="piezas3" data-cl="3"></section>
+
+<!-- C3 · SONIDO ABLETON -->
+<section>
+  <div class="sec-head"><span class="label">Sonido en Ableton</span><h2>El Arpeggiator</h2></div>
+  <p>Ableton trae un efecto MIDI que hace arpegios solo: <b>Arpeggiator</b>. Tú mantienes Do, Mi y Sol a la vez, y él los toca uno detrás de otro, a tempo. Es exactamente lo que acabas de aprender a hacer con los dedos, y lo que hacían los secuenciadores de Kraftwerk y Schnitzler.</p>
+  <div class="cols">
+    <div class="figure"><span class="label">Ajustes de partida</span><p><b>Style:</b> Up · <b>Rate:</b> 1/16 · <b>Gate:</b> 60 % · <b>Steps:</b> 0 · <b>Retrigger:</b> Off. Con <b>Style: UpDown</b> sube y baja como la pieza 2. Con <b>Rate: 1/8</b> va en corcheas.</p><button class="btn sm" type="button" data-irdrift="kraftwerk">Ver la gráfica de Drift</button></div>
+    <div class="figure"><span class="label">Con qué sonido</span><p>Pon el Arpeggiator delante del Drift «Bajo frío · Kraftwerk» y mantén La, Do y Mi en la octava grave: tienes la base de «The Model». Prueba también con «Secuencia · Schnitzler».</p></div>
+  </div>
+  <div class="figure solo-lk">
+    <span class="modo-tag">En Ableton</span>
+    <ol class="pasos">
+      <li>En el navegador, busca <b>Arpeggiator</b> (en Efectos MIDI) y arrástralo a la pista de Drift, a la izquierda del instrumento.</li>
+      <li>Mantén Do, Mi y Sol en el Launchkey: oirás el arpegio. Cambia <b>Rate</b> con un encoder (modo Plugin, Shift + Pad 1).</li>
+      <li>Pulsa <b>Capture MIDI</b> en el Launchkey: Ableton guarda en un clip lo que acabas de tocar, aunque no estuvieras grabando.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- GIMNASIO CLASE 3 -->
+<section class="gym" id="gym3" data-cl="3"></section>
+
+<!-- C3 · TOCA CON LOS CLÁSICOS -->
+<section class="clasicos" id="clasicos3" data-cl="3"></section>
+
+<!-- TEST CLASE 3 -->
+<section class="test" id="test3" data-cl="3"></section>
+
+<!-- C3 · MISIÓN Y GLOSARIO -->
+<section>
+  <div class="sec-head"><span class="label">Para comprobar lo que sabes</span><h2>¿Misión cumplida?</h2></div>
+  <div class="check" id="check3">
+    <label><input type="checkbox" id="c3-1"> Distingo paso, salto y repetida en el pentagrama sin contar.</label>
+    <label><input type="checkbox" id="c3-2"> Encuentro las cinco notas guía sin pensar.</label>
+    <label><input type="checkbox" id="c3-3"> Hago 10 seguidas en «¿Paso, salto o repetida?» en modo Oír.</label>
+    <label><input type="checkbox" id="c3-4"> Toco el bajo real de «The Model» a tempo.</label>
+    <label><input type="checkbox" id="c3-5"> Hago un arpegio con el Arpeggiator de Ableton y lo capturo.</label>
+  </div>
+  <p class="nofocus">Esta lista es solo para ti: no bloquea nada.</p>
+  <dl>
+    <dt>Intervalo</dt><dd>La distancia entre dos notas.</dd>
+    <dt>Paso (2.ª)</dt><dd>De una tecla blanca a la de al lado. Línea → espacio.</dd>
+    <dt>Salto (3.ª)</dt><dd>Saltándote una tecla blanca. Línea → línea o espacio → espacio.</dd>
+    <dt>Notas guía</dt><dd>Notas que te sabes de memoria para leer las demás contando desde ellas.</dd>
+    <dt>Arpegio</dt><dd>Las notas de un acorde tocadas una detrás de otra.</dd>
+    <dt>Blanca</dt><dd>Nota hueca con plica: dura dos tiempos.</dd>
+  </dl>
+</section>
+
 </div>
 
 <script>
@@ -1301,14 +1432,14 @@ function oyeDrift(){
 function paraDrift(){clearInterval(driftSuena);driftSuena=null;$("#driftOir").textContent="▶ Escúchalo";}
 $("#driftOir").onclick=()=>driftSuena?paraDrift():oyeDrift();
 
-const BLOQUES=[["Tu estudio", "Ableton y el Launchkey: grabar, el clip y el piano roll.", 1], ["Ritmo I", "Pulso, compás, negras, corcheas y semicorcheas.", 1], ["Teclado y lectura", "Pentagrama, claves de sol y fa, sostenidos y bemoles, digitación. Con Kraftwerk y Schnitzler.", 1], ["Ritmo II", "Silencios, puntillo, ligadura, síncopa, tresillos, 3/4 y 6/8. Con DAF.", 0], ["Intervalos", "Distancia entre notas y cómo reconocerla de oído.", 0], ["Escalas y tonalidad", "Escala mayor, las tres menores, armaduras y círculo de quintas.", 0], ["Modos oscuros", "Frigio, dórico y el resto de modos, pentatónicas.", 0], ["Acordes", "Tríadas, inversiones, séptimas y suspendidos.", 0], ["Armonía", "Grados, tónica y dominante, cadencias, progresiones de synthpop.", 0], ["Melodía y contrapunto", "Motivos y líneas que encajan, como las secuencias de Kraftwerk.", 0], ["Diseño de sonido", "Síntesis en Ableton Suite: Schnitzler, Der Plan, Felix Kubin, Macromassa.", 0], ["Forma y análisis", "Desmontar temas de tus grupos para ver cómo están hechos.", 0], ["Componer", "El primer tema de Monte Oscura.", 0]];
+const BLOQUES=[["Introducción", "Pulso de máquina, el teclado, números de dedo. Negra, blanca y redonda.", "#clase1"], ["Do central y pasos", "Pentagrama, claves de sol y fa, leer de tecla en tecla. Con Kraftwerk y Schnitzler.", "#clase2"], ["Saltos y notas guía", "Paso, salto y repetida. Las cinco notas guía. Arpegios de secuenciador y el bajo real de «The Model».", "#clase3"], ["4.ª y 5.ª, las dos manos", "Intervalos más grandes y tocar con las dos manos: bajo de DAF (Do-Sol) y melodía encima.", null], ["Posición de Do y acorde de Do", "La quinta, el acorde de Do y el compás de 3/4. Un pad de acordes en Drift.", null], ["Corcheas", "El motor de DAF y Cabaret Voltaire: dos notas por tiempo.", null], ["Espacios de la clave de sol", "Fa, La, Do, Mi en los espacios. Melodías de Kraftwerk.", null], ["Posición de Sol, Sol y Sol7", "Acordes de Sol y Sol7. Riffs en Sol.", null], ["Fa, I-IV-V7 y cifrado", "El acorde de Fa, las tres funciones y leer cifrado americano. Progresiones de synthpop.", null], ["Sostenidos y bemoles", "Las teclas negras con nombre. Ya visto en parte en la Clase 2. Schnitzler y escalas oscuras.", "#clase2"], ["Posición menor, La menor", "El sótano: Der Plan y Coil.", null], ["Escala de Do mayor", "La escala completa, cruzando el pulgar. Escalas en el secuenciador de Ableton.", null]];
 /* Temario: todos los bloques se abren siempre, sin condiciones */
 $$(".bloque").forEach(b=>b.onclick=()=>{
   const i=+b.dataset.b,[n,d,listo]=BLOQUES[i],info=$("#bloqueInfo");
   $$(".bloque").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  if(listo){info.hidden=true;$(i===2?"#clase2":"#clase1").scrollIntoView({behavior:"smooth"});return;}
+  if(listo){info.hidden=true;$(listo).scrollIntoView({behavior:"smooth"});return;}
   info.hidden=false;
-  info.innerHTML=`<span class="label">Bloque ${i} · en preparación</span><h3>${n}</h3><p>${d}</p><p class="nofocus">Este bloque todavía no tiene clase escrita. Pídemela en el chat y la preparo: puedes empezar por el bloque que quieras.</p>`;
+  info.innerHTML=`<span class="label">Unidad ${i+1} · en preparación</span><h3>${n}</h3><p>${d}</p><p class="nofocus">Esta unidad todavía no tiene clase escrita. Pídemela en el chat y la preparo: puedes empezar por la que quieras.</p>`;
 });
 
 /* ---------- Copiar prompts ---------- */
@@ -1344,18 +1475,20 @@ function luzTecla(el,m,on){el.querySelector(`rect[data-m="${m}"]`)?.classList.to
 const DIA=[0,0,1,1,2,3,3,4,4,5,5,6];
 const diaNum=m=>(Math.floor(m/12)-1)*7+DIA[m%12];
 const esNegra=m=>[1,3,6,8,10].includes(m%12);
-function drawStaff(el,{clef="sol",notes=[],dur="w",names=false,fingers=null,time=false,sp=40,click=false,marcas=null}){
+function drawStaff(el,{clef="sol",notes=[],dur="w",names=false,fingers=null,time=false,sp=40,click=false,marcas=null,durs=null,pos=null,pasos=0}){
   const top=40,bot=80,ref=clef==="sol"?30:18,yd=d=>bot-(d-ref)*5;
-  const x0=time?84:62,W=x0+Math.max(1,notes.length)*sp+14,H=140;
+  const x0=time?84:62,W=pos?x0+pasos*sp/4+10:x0+Math.max(1,notes.length)*sp+14,H=140;
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pentagrama en clave de ${clef}">`;
   for(let i=0;i<5;i++)s+=`<line class="ln" x1="2" x2="${W-2}" y1="${top+i*10}" y2="${top+i*10}"/>`;
   s+=`<line class="ln" x1="${W-2}" x2="${W-2}" y1="${top}" y2="${bot}"/>`;
   s+=clef==="sol"?`<text class="clef" x="6" y="${bot+11}" font-size="58">𝄞</text>`:`<text class="clef" x="7" y="${top+35}" font-size="38">𝄢</text>`;
   if(time)s+=`<text class="compas" x="58" y="${top+19}">4</text><text class="compas" x="58" y="${bot-1}">4</text>`;
-  const pts=notes.map((m,i)=>({m,i,d:diaNum(m),x:x0+i*sp+sp/2,y:yd(diaNum(m))}));
+  const pts=notes.map((m,i)=>({m,i,d:diaNum(m),x:pos?x0+pos[i]*sp/4+sp/8+4:x0+i*sp+sp/2,y:yd(diaNum(m)),f:durs?durs[i]:dur}));
+  // Con "pos" (canciones) cada nota va colocada según su momento, y hay una barra en cada compás
+  if(pos)for(let k=16;k<pasos;k+=16)s+=`<line class="ln" x1="${x0+k*sp/4}" x2="${x0+k*sp/4}" y1="${top}" y2="${bot}"/>`;
   // Dirección de la plica: hacia arriba si la nota está por debajo de la línea central
   pts.forEach(p=>p.up=p.d<ref+4);
-  if(dur==="8")for(let i=0;i<pts.length;i+=2){const pr=pts.slice(i,i+2),up=pr.reduce((a,p)=>a+p.d,0)/pr.length<ref+4;
+  if(dur==="8"&&!durs)for(let i=0;i<pts.length;i+=2){const pr=pts.slice(i,i+2),up=pr.reduce((a,p)=>a+p.d,0)/pr.length<ref+4;
     const by=up?Math.min(...pr.map(p=>p.y))-32:Math.max(...pr.map(p=>p.y))+32;pr.forEach(p=>{p.up=up;p.by=by;});}
   let g="";
   pts.forEach(p=>{
@@ -1363,20 +1496,27 @@ function drawStaff(el,{clef="sol",notes=[],dur="w",names=false,fingers=null,time
     for(let k=ref-2;k>=p.d;k-=2)n+=`<line class="ln" x1="${p.x-11}" x2="${p.x+11}" y1="${yd(k)}" y2="${yd(k)}"/>`;
     for(let k=ref+10;k<=p.d;k+=2)n+=`<line class="ln" x1="${p.x-11}" x2="${p.x+11}" y1="${yd(k)}" y2="${yd(k)}"/>`;
     if(esNegra(p.m))n+=`<text class="alt" x="${p.x-17}" y="${p.y+5}">♯</text>`;
-    n+=`<ellipse class="nh${dur==="w"?" hueca":""}" cx="${p.x}" cy="${p.y}" rx="6.4" ry="4.6" transform="rotate(-20 ${p.x} ${p.y})"/>`;
-    if(dur!=="w"){const sx=p.up?p.x+5.8:p.x-5.8,ey=dur==="8"?p.by:(p.up?p.y-34:p.y+34);n+=`<line class="st" x1="${sx}" x2="${sx}" y1="${p.y}" y2="${ey}"/>`;}
+    n+=`<ellipse class="nh${p.f==="w"||p.f==="h"?" hueca":""}" cx="${p.x}" cy="${p.y}" rx="6.4" ry="4.6" transform="rotate(-20 ${p.x} ${p.y})"/>`;
+    if(p.f!=="w"){const sx=p.up?p.x+5.8:p.x-5.8,ey=(dur==="8"&&!durs)?p.by:(p.up?p.y-32:p.y+32);n+=`<line class="st" x1="${sx}" x2="${sx}" y1="${p.y}" y2="${ey}"/>`;
+      // Corchea suelta: lleva banderita
+      if(durs&&p.f==="8")n+=`<path class="st" fill="none" d="M${sx} ${ey} q 7 ${p.up?8:-8} 6 ${p.up?16:-16}"/>`;}
     if(fingers)n+=`<text class="dedo" x="${p.x}" y="16" text-anchor="middle">${fingers[p.i]}</text>`;
     if(names)n+=`<text class="nom" x="${p.x}" y="132" text-anchor="middle">${NOMBRE_ES[p.m%12]}</text>`;
     if(click)n+=`<rect x="${p.x-sp/2}" y="0" width="${sp}" height="${H}" fill="transparent" style="cursor:pointer"/>`;
     g+=n+"</g>";
   });
-  if(dur==="8")for(let i=0;i<pts.length-1;i+=2){const a=pts[i],b=pts[i+1],xa=a.up?a.x+5.8:a.x-5.8,xb=b.up?b.x+5.8:b.x-5.8,h=a.up?0:-4.5;
+  if(dur==="8"&&!durs)for(let i=0;i<pts.length-1;i+=2){const a=pts[i],b=pts[i+1],xa=a.up?a.x+5.8:a.x-5.8,xb=b.up?b.x+5.8:b.x-5.8,h=a.up?0:-4.5;
     g+=`<polygon class="bm" points="${xa},${a.by+h} ${xb},${a.by+h} ${xb},${a.by+h+4.5} ${xa},${a.by+h+4.5}"/>`;}
   el.innerHTML=s+g+"</svg>";
   if(click)el.querySelectorAll(".nota").forEach(n=>n.addEventListener("pointerdown",e=>{e.preventDefault();audio();const t=ctx.currentTime+.02;tono(+n.dataset.m,t,.6);
     alOir(t,()=>{n.classList.add("hl");setTimeout(()=>n.classList.remove("hl"),500);});}));
 }
-function hlStaff(el,i){el.querySelectorAll(".nota").forEach(g=>g.classList.toggle("hl",+g.dataset.i===i));}
+function figDe(d){return d>=16?"w":d>=8?"h":d>=4?"q":"8";}
+function pintaStaffCancion(sec,song){const el=sec.querySelector(".js-staff");if(!el)return;
+  if(!song.clef){el.hidden=true;el.innerHTML="";return;}el.hidden=false;
+  drawStaff(el,{clef:song.clef,notes:song.notas.map(n=>song.base+n[1]),durs:song.notas.map(n=>figDe(n[2])),pos:song.notas.map(n=>n[0]),pasos:song.bars*16,sp:46,names:true});
+  const svg=el.querySelector("svg");if(svg)svg.style.width=svg.viewBox.baseVal.width+"px";}
+function hlStaff(el,i){if(!el)return;el.querySelectorAll(".nota").forEach(g=>g.classList.toggle("hl",+g.dataset.i===i));}
 drawStaff($("#st-sol"),{clef:"sol",notes:[60,64,65,67,69,71,72,74,76,77],names:true,sp:34,click:true});
 drawStaff($("#st-fa"),{clef:"fa",notes:[43,45,47,48,50,52,53,55,57,60],names:true,sp:34,click:true});
 
@@ -1593,6 +1733,7 @@ function testPara(){
   x.sec.querySelectorAll(".nr.on").forEach(r=>r.classList.remove("on"));
   x.sec.querySelector(".js-tesc").textContent="▶ Escuchar";x.sec.querySelector(".js-tprueba").textContent="Prueba tú";
   const ph=x.sec.querySelector(".ph");if(ph)ph.style.display="none";
+  hlStaff(x.sec.querySelector(".js-staff"),-1);
 }
 function testArranca(sec,song,modo){
   audio();if(playing)stop();testPara();
@@ -1623,7 +1764,7 @@ function testVuelta(ts){
   testProg(ts,()=>{x.t0=ts;if(v>0){rects.forEach(r=>r.classList.remove("ok","casi","mal","perdida"));}});
   nuevas.forEach((n,i)=>{
     if(modo==="escucha"||guiaSon)tNota(bus,n.m,n.t,n.d*.85,modo==="escucha"?1:.4);
-    testProg(n.t,()=>{luzKb(n.m,"key-target",false);luzKb(n.m,"key-lit",true);n.el.classList.add("on");
+    testProg(n.t,()=>{luzKb(n.m,"key-target",false);luzKb(n.m,"key-lit",true);n.el.classList.add("on");hlStaff(sec.querySelector(".js-staff"),i);
       if(i===0&&v===0)fb.textContent="¡Ya!";
       // La siguiente nota (también la primera de la vuelta siguiente) se marca en rosa
       const sig=nuevas[i+1]||(x.sec.querySelector(".js-tloop").checked?{m:nuevas[0].m}:null);
@@ -1680,6 +1821,7 @@ function montaTest(sec,cl,L,cab){
   <div class="figure">
     <div class="presets js-tsel" role="group" aria-label="Canción">${L.map((c,i)=>`<button class="btn sm" type="button" data-i="${i}" aria-pressed="${i===0}">${i+1} · ${c.t}<span class="js-best"></span></button>`).join("")}</div>
     <p class="nofocus js-tdesc"></p>
+    <div class="staff tstaff js-staff" hidden></div>
     <div class="roll js-roll"></div>
     <div class="transport">
       <button class="btn js-tesc" type="button">▶ Escuchar</button>
@@ -1695,16 +1837,17 @@ function montaTest(sec,cl,L,cab){
   </div>`;
   const elige=i=>{if(T&&T.sec===sec)testPara();sel=i;const c=L[i];
     sec.querySelectorAll(".js-tsel button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));
-    sec.querySelector(".js-tdesc").innerHTML=`<b>${c.g}</b> · ${c.bpm} BPM · ${c.bars} compases. ${c.txt}`;pintaRoll(sec,c);
+    sec.querySelector(".js-tdesc").innerHTML=`<b>${c.g}</b> · ${c.bpm} BPM · ${c.bars} compases. ${c.txt}`;pintaRoll(sec,c);pintaStaffCancion(sec,c);
     sec.querySelector(".js-tfb").textContent="—";sec.querySelector(".js-tfb").className="fb-main js-tfb";sec.querySelector(".js-tinfo").textContent="Pulsa «Escuchar».";};
   sec.querySelectorAll(".js-tsel button").forEach(b=>b.onclick=()=>{elige(+b.dataset.i);baseOct=L[sel].base;renderPlayKb();});
   sec.querySelector(".js-tesc").onclick=()=>{if(T&&T.sec===sec&&T.modo==="escucha")testPara();else testArranca(sec,L[sel],"escucha");};
   sec.querySelector(".js-tprueba").onclick=()=>{if(T&&T.sec===sec&&T.modo==="prueba")testPara();else testArranca(sec,L[sel],"prueba");};
   elige(0);pintaBest(sec);
 }
-$$("section.test").forEach(s=>montaTest(s,+s.dataset.cl));
-$$("section.clasicos").forEach(s=>{const k=s.dataset.cl;montaTest(s,k,CLASICOS[k],`<div class="sec-head"><span class="label">Final de la clase ${k}</span><h2>Toca con los clásicos</h2></div>
-  <p>Las líneas de bajo, riffs y melodías de los temas de esta clase, para tocarlas aquí mismo. Ojo: <b>son versiones inventadas</b> al estilo de cada tema y simplificadas a tu nivel, <b>no la línea real</b>. Para practicar la de verdad, sácala con Ableton y ábrela en «Practica un MIDI», arriba del todo.</p>`);});
+$$("section.test").forEach(s=>{if(TESTS[s.dataset.cl])montaTest(s,+s.dataset.cl);});
+function cabClasicos(k){return `<div class="sec-head"><span class="label">Final de la clase ${k}</span><h2>Toca con los clásicos</h2></div>
+  <p>Las líneas de bajo, riffs y melodías de los temas de esta clase, para tocarlas aquí mismo. Mira la etiqueta de cada una: las que pone <b>«línea REAL»</b> están sacadas nota por nota de una transcripción publicada; las que pone <b>«Versión inventada»</b> son al estilo del tema, simplificadas a tu nivel, <b>no la línea real</b>. Para practicar otra de verdad, sácala con Ableton y ábrela en «Practica un MIDI», arriba del todo.</p>`;}
+$$("section.clasicos").forEach(s=>{const k=s.dataset.cl;if(CLASICOS[k]&&k!=="3")montaTest(s,k,CLASICOS[k],cabClasicos(k));});
 renderPlayKb();
 
 
@@ -1787,7 +1930,7 @@ function montaRepaso(sec){
     $$(".js-ghoy").forEach(e=>e.textContent=hoy().n);};
   sec.querySelector(".js-rnew").onclick=nuevo;nuevo();
 }
-$$("section.gym").forEach(s=>montaGym(s,+s.dataset.cl));
+$$("section.gym").forEach(s=>{if(GYM[s.dataset.cl])montaGym(s,+s.dataset.cl);});
 $$("section.repaso").forEach(montaRepaso);
 renderPlayKb();
 
@@ -1846,5 +1989,118 @@ function montaMidi(sec){
 }
 $$("section.mimidi").forEach(montaMidi);
 renderPlayKb();
+
+/* =================== CLASE 3 · SALTOS Y NOTAS GUÍA =================== */
+const BL=[0,2,4,5,7,9,11]; // escalones de las teclas blancas dentro de una octava
+const blanca=i=>Math.floor(i/7)*12+BL[((i%7)+7)%7]; // i-ésima tecla blanca contando desde Do
+const tipoInt=(a,b)=>{const d=Math.abs(diaNum(a)-diaNum(b));return d===0?"rep":d===1?"paso":d===2?"salto":"otro";};
+
+// Lección 1: paso y salto
+const kbPs=$("#kb-ps");drawKeyboard(kbPs,{from:60,octaves:1});drawStaff($("#st-ps"),{clef:"sol",notes:[60,62],names:true,sp:70});
+$$("[data-ps]").forEach(b=>b.onclick=()=>{
+  audio();const [a,c]=b.dataset.ps.split(",").map(Number),t=ctx.currentTime+.05;
+  drawStaff($("#st-ps"),{clef:"sol",notes:[a,c],names:true,sp:70});kbPs.querySelectorAll(".key-lit").forEach(r=>r.classList.remove("key-lit"));
+  tono(a,t,.55);tono(c,t+.65,.55);
+  alOir(t,()=>{luzTecla(kbPs,a,true);hlStaff($("#st-ps"),0);});
+  alOir(t+.65,()=>{luzTecla(kbPs,a,false);luzTecla(kbPs,c,true);hlStaff($("#st-ps"),1);});
+  alOir(t+1.4,()=>{luzTecla(kbPs,c,false);hlStaff($("#st-ps"),-1);});
+});
+tapKb(kbPs,m=>{audio();const t=ctx.currentTime+.02;tono(m,t,.45);alOir(t,()=>luzTecla(kbPs,m,true));alOir(t+.45,()=>luzTecla(kbPs,m,false));});
+
+// Lección 2: notas guía (se pueden tocar en el dibujo)
+drawStaff($("#st-guia-sol"),{clef:"sol",notes:[60,67,72],names:true,sp:60,click:true});
+drawStaff($("#st-guia-fa"),{clef:"fa",notes:[48,53,60],names:true,sp:60,click:true});
+
+// Lección 3: ¿paso, salto o repetida?
+let psModo="ver",psPar=null,psRacha=0,psMejor=store.get("mo-ps",0),psListo=false;$("#psMejor").textContent=psMejor;
+function psSuena(){audio();const t=ctx.currentTime+.1;tono(psPar.a,t,.6);tono(psPar.b,t+.75,.6);
+  if(psModo!=="oir"){alOir(t,()=>hlStaff($("#st-psj"),0));alOir(t+.75,()=>hlStaff($("#st-psj"),1));alOir(t+1.5,()=>hlStaff($("#st-psj"),-1));}}
+function psPinta(ver){if(!psPar)return;if(ver)drawStaff($("#st-psj"),{clef:psPar.c,notes:[psPar.a,psPar.b],sp:70,names:psModo==="oir"});
+  else $("#st-psj").innerHTML=`<p class="nofocus" style="padding:1.2rem 0">🎧 Solo escucha.</p>`;}
+$("#psNuevo").onclick=()=>{
+  const c=psModo==="mix"&&Math.random()<.5?"fa":"sol",i0=c==="sol"?7+Math.floor(Math.random()*8):Math.floor(Math.random()*8)+3; // Do central = blanca 7
+  const salto=azar([0,1,-1,2,-2,1,-1,2,-2]),a=48+blanca(i0)-12+(c==="sol"?0:-12)+12,b=48+blanca(i0+salto)-12+(c==="sol"?0:-12)+12;
+  psPar={c,a,b,r:salto===0?"rep":Math.abs(salto)===1?"paso":"salto"};psListo=true;
+  psPinta(psModo!=="oir");$("#psFb").textContent="?";$("#psFb").className="fb-main";$("#psInfo").textContent="¿Repetida, paso o salto?";psSuena();
+};
+$("#psRep").onclick=()=>psPar&&psSuena();
+$$("#psResp button").forEach(b=>b.onclick=()=>{
+  if(!psListo)return;psListo=false;const ok=b.dataset.r===psPar.r,nom={rep:"repetida",paso:"paso",salto:"salto"};
+  psRacha=ok?psRacha+1:0;if(psRacha>psMejor){psMejor=psRacha;store.set("mo-ps",psMejor);$("#psMejor").textContent=psMejor;}
+  $("#psRacha").textContent=psRacha;$("#psFb").textContent=ok?"Bien":"No";$("#psFb").className="fb-main "+(ok?"ok":"wrong");
+  $("#psInfo").textContent=`Era ${nom[psPar.r]}: ${NOMBRE_ES[psPar.a%12]} → ${NOMBRE_ES[psPar.b%12]}${psPar.b>psPar.a?" (sube)":psPar.b<psPar.a?" (baja)":""}.`;
+  if(psModo==="oir"){const v=psModo;psModo="ver";psPinta(true);psModo=v;}
+});
+$$("[data-psmodo]").forEach(b=>b.onclick=()=>{psModo=b.dataset.psmodo;$$("[data-psmodo]").forEach(x=>x.setAttribute("aria-pressed",x===b));psPar=null;psListo=false;$("#st-psj").innerHTML="";$("#psInfo").textContent="Pulsa «Nuevas notas».";});
+
+/* Técnica de 3 minutos y piezas de la Clase 3 (con pentagrama) */
+const ng=(bar,a,cl)=>negras(bar,a);
+const TECNICA={3:[
+  {t:"Calentamiento 1-3-5",g:"Técnica · mano derecha",txt:"Dedos 1, 3 y 5 sobre Do, Mi y Sol. Muñeca suelta, dedos curvados. Hazlo en Loop un minuto.",base:60,bpm:80,bars:2,clef:"sol",
+   notas:[...corcheas(0,[0,4,7,4,0,4,7,4]),...corcheas(1,[0,4,7,4]),[24,0,8]]},
+  {t:"Calentamiento mano izquierda",g:"Técnica · mano izquierda",txt:"Dedos 5, 3 y 1 sobre Do, Mi y Sol graves, en clave de fa.",base:48,bpm:80,bars:2,clef:"fa",
+   notas:[...corcheas(0,[0,4,7,4,0,4,7,4]),...corcheas(1,[0,4,7,4]),[24,0,8]]}
+]};
+const PIEZAS3=[
+  {t:"Robot sube",g:"Pieza 1 · al estilo de Kraftwerk",txt:"Solo saltos hacia arriba y una blanca al final de cada compás (dura dos tiempos: mantén la tecla). Dedos 1-3-5.",base:60,bpm:84,bars:4,clef:"sol",
+   notas:[[0,0,4],[4,4,4],[8,7,8],[16,0,4],[20,4,4],[24,7,8],[32,7,4],[36,4,4],[40,0,8],[48,4,4],[52,7,4],[56,0,8]]},
+  {t:"Ascensor",g:"Pieza 2 · al estilo de Kraftwerk",txt:"Sube y baja por saltos, como el Arpeggiator en modo UpDown.",base:60,bpm:88,bars:4,clef:"sol",
+   notas:[...negras(0,[0,4,7,4]),...negras(1,[0,4,7,4]),...negras(2,[2,5,7,5]),[48,4,4],[52,2,4],[56,0,8]]},
+  {t:"Pasos y saltos",g:"Pieza 3 · al estilo de Der Plan",txt:"Mezcla: dos pasos, un salto, una repetida. Lee antes de tocar: ¿línea a espacio o línea a línea?",base:60,bpm:88,bars:4,clef:"sol",
+   notas:[...negras(0,[0,2,4,4]),...negras(1,[2,0,4,7]),...negras(2,[5,4,2,2]),[48,4,4],[52,2,4],[56,0,8]]},
+  {t:"Bajo de saltos",g:"Pieza 4 · al estilo de DAF",txt:"Mano izquierda en clave de fa: Do, Mi, Sol graves en corcheas, siempre repitiendo.",base:48,bpm:92,bars:4,clef:"fa",
+   notas:[0,1,2].flatMap(b=>corcheas(b,[0,0,4,4,7,7,4,4])).concat(corcheas(3,[0,0,4,7]),[[56,0,8]])},
+  {t:"Secuencia en La menor",g:"Pieza 5 · al estilo de Schnitzler",txt:"La, Do, Mi: el arpegio de La menor, que suena oscuro. Es el mismo que usa el bajo de «The Model».",base:57,bpm:96,bars:4,clef:"sol",
+   notas:[0,1,2].flatMap(b=>corcheas(b,[0,3,7,3,0,3,7,3])).concat(corcheas(3,[0,3,7,12]),[[56,0,8]])}
+];
+TESTS[3]=[
+  {t:"Notas guía",g:"Test 1 · fácil",txt:"Saltos entre las notas guía de la clave de sol, en negras y blancas.",base:60,bpm:84,bars:4,clef:"sol",
+   notas:[[0,0,4],[4,4,4],[8,7,8],[16,12,8],[24,7,8],[32,4,4],[36,7,4],[40,12,8],[48,7,4],[52,4,4],[56,0,8]]},
+  {t:"Paso, salto, repetida",g:"Test 2 · medio",txt:"Corcheas y negras con los tres tipos de movimiento.",base:60,bpm:90,bars:4,clef:"sol",
+   notas:[...corcheas(0,[0,0,2,4]),...negras(0,[null,null,7,4]),...corcheas(1,[5,5,4,2]),...negras(1,[null,null,0,4]),...corcheas(2,[7,7,5,4]),...negras(2,[null,null,2,4]),[48,2,4],[52,0,4],[56,0,8]]},
+  {t:"Bajo en clave de fa",g:"Test 3 · difícil",txt:"Mano izquierda: arpegios de Do y de Sol graves en corcheas.",base:43,bpm:92,bars:4,clef:"fa",
+   notas:[...corcheas(0,[5,9,12,9,5,9,12,9]),...corcheas(1,[0,4,7,4,0,4,7,4]),...corcheas(2,[5,9,12,9,5,9,12,9]),...corcheas(3,[0,4,7,4]),[56,5,8]]}
+];
+TESTS[3].forEach((c,i)=>{c.id="3-"+i;c.notas.sort((a,b)=>a[0]-b[0]);});
+/* The Model: bajo REAL, pasado de la tablatura de bigbasstabs (afinación estándar, La menor). */
+const MODEL_ESTROFA=[0,1].flatMap(v=>[[v*32,9,4],[v*32+6,9,2],[v*32+8,12,2],[v*32+10,9,2],[v*32+12,12,2],[v*32+14,9,2],
+  [v*32+16,4,4],[v*32+22,4,2],[v*32+24,7,2],[v*32+26,4,2],[v*32+28,7,4]]);
+const MODEL_ESTRIBILLO=[...[12,12,12,12,12,12,12,11].map((n,i)=>[i*2,n,2]),...[11,11,11,11,11,11,9,7].map((n,i)=>[16+i*2,n,2]),
+  ...[7,7,7,7,7,7,7,7].map((n,i)=>[32+i*2,n,2]),...[7,7,7,7,7,7].map((n,i)=>[48+i*2,n,2])];
+CLASICOS[3]=[
+  {t:"The Model · bajo de la estrofa",g:"Kraftwerk · 1978 · línea REAL",real:1,txt:"Sacado de una tablatura de bajo (bigbasstabs), nota por nota: La-Do-Mi del arpegio de La menor y luego Mi-Sol. El disco va a 124 BPM; aquí empieza a 96. Mano izquierda, clave de fa.",base:36,bpm:96,bars:4,clef:"fa",notas:MODEL_ESTROFA},
+  {t:"The Model · bajo del estribillo",g:"Kraftwerk · 1978 · línea REAL",real:1,txt:"El bajo baja por pasos: Do, Si, La, Sol, con muchas repetidas en corcheas. Sacado de la misma tablatura, una octava más alto para que se oiga en el móvil.",base:36,bpm:96,bars:4,clef:"fa",notas:MODEL_ESTRIBILLO},
+  {t:"Secuencia de saltos",g:"al estilo de Conrad Schnitzler",txt:"Arpegio de La menor que gira, con un salto a la octava al final.",base:57,bpm:100,bars:4,clef:"sol",
+   notas:[0,1,2].flatMap(b=>corcheas(b,[0,3,7,12,7,3,0,3])).concat(corcheas(3,[0,3,7,12]),[[56,0,8]])},
+  {t:"Juguete de saltos",g:"al estilo de Felix Kubin",txt:"Saltos alegres hacia arriba y hacia abajo, con un silencio de sorpresa.",base:60,bpm:104,bars:4,clef:"sol",
+   notas:[...corcheas(0,[0,4,7,4,0,4,null,7]),...corcheas(1,[5,2,5,2,4,0,4,null]),...corcheas(2,[7,4,7,4,5,2,5,2]),...negras(3,[4,2,0,null])]}
+];
+CLASICOS[3].forEach((c,i)=>{c.id="cl3-"+i;if(!c.real)c.g="Versión inventada "+c.g;c.notas.sort((a,b)=>a[0]-b[0]);});
+// La versión inventada de The Model de la Clase 2 se cambia por el riff real (ya cabe en lo que sabes: solo teclas blancas)
+{const i=CLASICOS[2].findIndex(c=>/The Model/.test(c.t));if(i>=0){CLASICOS[2][i]=Object.assign({},CLASICOS[3][0],{id:"cl2-model-real",t:"The Model (real)",g:"Kraftwerk · 1978 · línea REAL"});
+  const s2=$("#clasicos2");if(s2)montaTest(s2,"2",CLASICOS[2],cabClasicos("2"));}}
+
+GYM[3]=function(n){
+  const fa=n===4,base=fa?48:60,pool=n===5?[0,1,2,3,4,5,6,7]:[0,1,2,3,4],bars=n<=2?2:4,notas=[];
+  let i=0;const mov=n===1?[-1,1,-2,2]:[0,-1,1,-2,2,-2,2];
+  for(let b=0;b<bars;b++)for(let t=0;t<4;t++){
+    if(b===bars-1&&t>=2){notas.push([b*16+8,0,8]);break;}
+    const figs=n<=2?[[[0,4]]]:[[[0,4]],[[0,2],[2,2]],[[0,2],[2,2]]];
+    azar(figs).forEach(([st,d])=>{if(!(b===0&&t===0&&st===0)){let k;do{k=i+azar(mov);}while(k<0||k>=pool.length);i=k;}notas.push([b*16+t*4+st,blanca(pool[i]),d]);});
+  }
+  return {t:"Ejercicio de saltos",g:"Gimnasio · Clase 3",txt:{1:"Nivel 1: pasos y saltos en negras (Do a Sol).",2:"Nivel 2: con repetidas.",3:"Nivel 3: con corcheas.",4:"Nivel 4: mano izquierda, clave de fa.",5:"Nivel 5: hasta el Do agudo."}[n],base,bpm:78+n*5,bars,clef:fa?"fa":"sol",notas};
+};
+if(!CLASES_LISTAS.includes(3))CLASES_LISTAS.push(3);
+$$("section.tec").forEach(s=>{const k=s.dataset.cl;montaTest(s,k,TECNICA[k],`<div class="sec-head"><span class="label">Técnica de 3 minutos</span><h2>Antes de nada: dedos</h2></div>
+  <p>Como en Faber: tres minutos de técnica al empezar cada sesión. Activa el Loop y repítelo sin prisa, con los dedos que se indican. Cuando te salga solo, pasa a «Tempo normal».</p>`);});
+$$("section.piezas").forEach(s=>montaTest(s,s.dataset.cl,PIEZAS3,""));
+["#gym3","#clasicos3","#test3"].forEach(id=>{const s=$(id);if(!s)return;
+  if(id==="#gym3")montaGym(s,3);else if(id==="#test3")montaTest(s,3);
+  else montaTest(s,3,CLASICOS[3],`<div class="sec-head"><span class="label">Final de la clase 3</span><h2>Toca con los clásicos</h2></div>
+  <p>Aquí sí hay una línea <b>real</b>: el bajo de «The Model», sacado nota por nota de una tablatura publicada. Los demás temas son <b>versiones inventadas</b> al estilo de cada grupo, y así lo pone en cada uno.</p>`);});
+const chk3=store.get("mo-check3",{});
+$$("#check3 input").forEach(i=>{i.checked=!!chk3[i.id];i.onchange=()=>{chk3[i.id]=i.checked;store.set("mo-check3",chk3);}});
+renderPlayKb();
+
 })();
 </script>
