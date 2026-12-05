@@ -1,0 +1,1568 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comandante Monte Oscura</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Music&display=swap">
+<style>
+/* Layout: manual técnico de sala de máquinas. Columna de lectura + paneles de práctica. Rojo de señal sobre gris acero. */
+:root{
+  --bg:#e7e8ea; --surface:#f5f5f6; --ink:#141518; --muted:#565a63; --line:#c6c9cf;
+  --red:#c4122f; --red-soft:#c4122f1f; --ok:#1f7a4d; --warn:#a85a00;
+  --kw:#fbfbfc; --kb:#1a1b1e; --kb-ink:#d7d8dc;
+  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111214; --surface:#1a1c1f; --ink:#e7e8eb; --muted:#9a9ea7; --line:#2d3036;
+  --red:#ec3a52; --red-soft:#ec3a5229; --ok:#47c08a; --warn:#e8a03c;
+  --kw:#d9dade; --kb:#0b0c0d; --kb-ink:#a8aab0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111214; --surface:#1a1c1f; --ink:#e7e8eb; --muted:#9a9ea7; --line:#2d3036;
+  --red:#ec3a52; --red-soft:#ec3a5229; --ok:#47c08a; --warn:#e8a03c;
+  --kw:#d9dade; --kb:#0b0c0d; --kb-ink:#a8aab0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);margin:0}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+h1,h2,h3{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.02em;line-height:1;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.6rem,8vw,4.6rem);font-weight:800}
+h2{font-size:clamp(1.8rem,4.5vw,2.5rem);font-weight:800}
+h3{font-size:1.35rem;font-weight:600}
+p{margin:0;max-width:65ch}
+.mono{font-family:var(--f-mono)}
+.label{font:500 .72rem/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+a{color:var(--red)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* Cabecera */
+header{border-bottom:3px solid var(--ink);padding-block:2.2rem 1.4rem;display:grid;gap:1rem}
+.hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem}
+.sub{color:var(--muted);max-width:60ch}
+.modo{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.seg{display:inline-flex;border:2px solid var(--ink)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:.5rem .9rem;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.bt{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;border:1px solid var(--line);background:var(--surface);padding:.7rem .9rem}
+.bt label{font-weight:600}
+.bt input[type=range]{flex:1 1 180px;min-width:0;accent-color:var(--red);height:32px}
+.bt-val{font:600 1rem var(--f-mono);min-width:5.5ch}
+.cal{border:2px solid var(--red);background:var(--surface);padding:1rem;display:grid;gap:.8rem;justify-items:start}
+.cal-flash{width:96px;height:96px;border-radius:50%;border:3px solid var(--ink);background:var(--bg)}
+.cal-flash.on{background:var(--red);border-color:var(--red)}
+.temario{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.3rem}
+.bloque{cursor:pointer;flex:0 0 auto;border:1px solid var(--line);padding:.35rem .6rem;font:500 .78rem/1.2 var(--f-mono);color:var(--muted);background:var(--surface)}
+.bloque[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.bloque-info{border:1px solid var(--line);background:var(--surface);padding:.8rem 1rem;display:grid;gap:.4rem}
+.bloque.activo{border-color:var(--red);color:var(--ink);box-shadow:inset 3px 0 0 var(--red)}
+
+/* Secciones */
+section{padding-block:2.6rem 0;display:grid;gap:1.1rem}
+.sec-head{display:grid;gap:.4rem;border-top:1px solid var(--line);padding-top:1.4rem}
+.mision{background:var(--ink);color:var(--bg);padding:1.2rem 1.3rem;display:grid;gap:.5rem;margin-top:1.6rem}
+.mision .label{color:inherit;opacity:.7}
+.mision p{font-size:1.1rem}
+.ref{border-left:3px solid var(--red);padding:.2rem 0 .2rem .9rem;color:var(--muted);max-width:65ch}
+.ref b{color:var(--ink)}
+.figure{background:var(--surface);border:1px solid var(--line);padding:1rem;display:grid;gap:.7rem;min-width:0}
+.figure .cap{font-size:.88rem;color:var(--muted)}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.cols>*{min-width:0}
+table{border-collapse:collapse;font-size:.95rem}
+td,th{border:1px solid var(--line);padding:.35rem .6rem;text-align:center}
+.tabla-izq td{text-align:left}
+th{font:500 .75rem var(--f-mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+ol.pasos{margin:0;padding-left:1.4rem;display:grid;gap:.5rem;max-width:65ch}
+kbd{font:500 .85em var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;padding:0 .35em;background:var(--surface)}
+
+/* Modo: mostrar/ocultar */
+[data-modo="pc"] .solo-lk{display:none!important}
+[data-modo="lk"] .solo-pc{display:none!important}
+.modo-tag{font:600 .72rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+
+/* Pulso */
+.beats{display:flex;gap:clamp(.6rem,3vw,1.6rem);align-items:center}
+.beat{width:clamp(44px,12vw,72px);aspect-ratio:1;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font:800 1.6rem var(--f-display);transition:background .06s}
+.beat.on{background:var(--red);border-color:var(--red);color:#fff}
+
+/* Rejilla */
+.grid16{display:grid;grid-template-columns:7.5rem repeat(16,minmax(22px,1fr));gap:3px;min-width:560px;align-items:center}
+.grid16 .rl{font:500 .8rem var(--f-mono);color:var(--muted)}
+.cell{height:30px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font:500 .7rem var(--f-mono);color:var(--muted)}
+.cell.g{border-left:2px solid var(--ink)}
+.cell.lit{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cell.now{outline:2px solid var(--red);outline-offset:-2px}
+.count .cell{border:0;background:none;color:var(--ink);font-weight:600}
+
+/* Caja de ritmos */
+.transport{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.btn{border:2px solid var(--ink);background:var(--surface);color:var(--ink);padding:.45rem .9rem;font-weight:600}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{padding:.25rem .6rem;font-size:.85rem}
+.bpm{display:flex;align-items:center;gap:.5rem;font-family:var(--f-mono)}
+.bpm input{width:130px;accent-color:var(--red)}
+.seq{display:grid;grid-template-columns:7.5rem repeat(16,minmax(24px,1fr));gap:3px;min-width:580px}
+.seq .rl{font:500 .8rem var(--f-mono);display:flex;align-items:center;gap:.3rem}
+.pad{height:34px;border:1px solid var(--line);background:var(--bg);padding:0}
+.pad:nth-of-type(4n+1){border-left:2px solid var(--muted)}
+.pad.on{background:var(--ink);border-color:var(--ink)}
+.pad.now{box-shadow:inset 0 -4px 0 var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:.4rem}
+
+/* Teclado */
+.kb svg{display:block;width:100%;height:auto;max-width:760px}
+.kb text{font-family:var(--f-mono);pointer-events:none}
+.kw{fill:var(--kw);stroke:var(--ink);stroke-width:1.2}
+.kbk{fill:var(--kb);stroke:var(--ink)}
+.key-lit.kw,.key-lit.kbk{fill:var(--red)}
+.key-down.kw,.key-down.kbk{fill:var(--muted)}
+.key-target.kw{fill:var(--red-soft)}
+.t-w{fill:var(--ink)} .t-b{fill:var(--kb-ink)}
+.t-lit{fill:#fff}
+
+/* Pentagrama (Clase 2) */
+.staff svg{display:block;width:100%;height:auto;max-width:560px}
+.staff-big svg{max-width:420px} #st-lector svg{max-width:280px;margin-inline:auto}
+.staff .ln{stroke:var(--ink);stroke-width:1}
+.staff .nh{fill:var(--ink)} .staff .nh.hueca{fill:none;stroke:var(--ink);stroke-width:1.8}
+.staff .st{stroke:var(--ink);stroke-width:1.4} .staff .bm{fill:var(--ink)}
+.staff text{fill:var(--ink)} .staff .clef{font-family:"Noto Music","Segoe UI Symbol",serif}
+.staff .compas{font:800 22px var(--f-display)} .staff .alt{font-size:17px}
+.staff .dedo{font:600 12px var(--f-mono);fill:var(--red)} .staff .nom{font:500 10px var(--f-mono);fill:var(--muted)}
+.staff .nota.hl .nh,.staff .nota.mal .nh{fill:var(--red);stroke:var(--red)} .staff .nota.hl .st{stroke:var(--red)}
+.staff .nota.ok .nh{fill:var(--ok);stroke:var(--ok)}
+#manos svg{display:block;width:100%;max-width:460px;height:auto}
+#manos .palma{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+#manos circle{fill:var(--red)} #manos .dedo-g text{fill:#fff;font:700 13px var(--f-mono)}
+#manos .dedo-g.on .palma{fill:var(--red-soft)} #manos .nom{fill:var(--muted);font:500 11px var(--f-mono)}
+.kb-host,#kb-tonos,#kb-alter,#kb-mi,#kb-md,#manos,.staff{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.kb-host{touch-action:none}
+details.extra{border:1px dashed var(--line);padding:.6rem .9rem}
+details.extra>summary{cursor:pointer;font:500 .8rem var(--f-mono);color:var(--muted)}
+details.extra[open]{display:grid;gap:.8rem}
+
+/* Test: piano roll */
+.roll svg{display:block;width:100%;height:auto}
+.roll .rr{fill:var(--bg)} .roll .rr.rn{fill:var(--line);opacity:.45}
+.roll .rb{stroke:var(--line);stroke-width:1} .roll .rbar{stroke:var(--muted);stroke-width:1.5}
+.roll .rl{font:500 12px var(--f-mono);fill:var(--muted)}
+.tchk{display:inline-flex;align-items:center;gap:.4rem;font-size:.9rem}
+.tloop{border:2px solid var(--ink);padding:.35rem .7rem;font-weight:600}
+.tloop:has(input:checked){background:var(--ink);color:var(--bg)}
+.roll .nr{fill:var(--ink)} .roll .nr.on{fill:var(--red)} .roll .nr.ok{fill:var(--ok)} .roll .nr.casi{fill:var(--warn)}
+.roll .nr.mal,.roll .nr.perdida{fill:none;stroke:var(--red);stroke-width:1.5;stroke-dasharray:3 2}
+.roll .ph{fill:var(--red)}
+.key-target.kbk{fill:var(--red);opacity:.45}
+
+/* Panel portátil */
+details.portatil{border:2px solid var(--ink);background:var(--surface)}
+details.portatil>summary{list-style:none;cursor:pointer;padding:1rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;font:800 1.3rem var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+details.portatil>summary::-webkit-details-marker{display:none}
+details.portatil>summary::after{content:"Abrir +";font:600 .8rem var(--f-mono);letter-spacing:.1em;color:var(--red)}
+details.portatil[open]>summary::after{content:"Cerrar −"}
+details.portatil[open]>summary{border-bottom:1px solid var(--line)}
+.pbody{padding:1.2rem;display:grid;gap:1.1rem}
+.feedback{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;font-family:var(--f-mono)}
+.fb-main{font:800 1.8rem var(--f-display);text-transform:uppercase;min-width:9ch}
+.fb-main.ok{color:var(--ok)} .fb-main.early,.fb-main.late{color:var(--warn)} .fb-main.wrong{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{border:1px solid var(--line);padding:.2rem .55rem;font:500 .8rem var(--f-mono);background:var(--bg)}
+.drumkeys{display:flex;flex-wrap:wrap;gap:.5rem}
+#kb-play,.drumkeys{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.midi-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.midi-row .ok{color:var(--ok);font-weight:600}
+.midi-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;border:1px solid var(--line);background:var(--surface);padding:.7rem .9rem}
+.midi-bar .ok{color:var(--ok);font-weight:600} .midi-bar .mal{color:var(--red);font-weight:600}
+.midi-bar ol{margin:.3rem 0 0;padding-left:1.3rem}
+.midi-luz{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);flex:0 0 auto}
+.midi-luz.on{background:var(--ok);border-color:var(--ok)} .midi-luz.hit{background:var(--red);border-color:var(--red)}
+.octbtns{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+@media (pointer:coarse){.solo-teclas,.drumkeys kbd{display:none}}
+@media (max-width:600px){.drumkeys button{flex:1 1 calc(50% - .5rem);height:72px}.seg button{padding:.5rem .6rem}}
+.drumkeys button{border:2px solid var(--ink);background:var(--bg);color:var(--ink);width:88px;height:64px;display:grid;place-items:center;font:600 .8rem var(--f-mono);line-height:1.2}
+.drumkeys button.hit{background:var(--red);border-color:var(--red);color:#fff}
+.nofocus{font-size:.85rem;color:var(--muted)}
+
+/* Gemini */
+.prompt{display:grid;gap:.5rem}
+.prompt pre{white-space:pre-wrap;margin:0;background:var(--surface);border:1px dashed var(--muted);padding:1rem;font:400 .88rem/1.55 var(--f-mono);max-width:100%;overflow-x:auto}
+.prompt .row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+
+/* Checklist misión */
+.check{display:grid;gap:.5rem}
+.check label{display:flex;gap:.6rem;align-items:flex-start;max-width:65ch}
+.check input{accent-color:var(--red);width:1.1rem;height:1.1rem;margin-top:.25rem;flex:none}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.4rem 1rem;margin:0}
+dt{font-weight:600} dd{margin:0;color:var(--muted)}
+@media (max-width:560px){dl{grid-template-columns:1fr} dd{margin-bottom:.5rem}}
+/* Guía de Drift: panel oscuro como el de Ableton, por zonas */
+.drift{--d-bg:#1d1e21;--d-zone:#26282c;--d-line:#3a3d43;--d-ink:#e9eaec;--d-muted:#9a9ea7;--d-cyan:#2fd3e6;--d-orange:#f5a524;
+  background:var(--d-bg);color:var(--d-ink);border:2px solid var(--ink);padding:.8rem;display:grid;gap:.7rem}
+.drift-sel{display:flex;flex-wrap:wrap;gap:.4rem}
+.drift-sel button{border:1px solid var(--d-line);background:var(--d-zone);color:var(--d-ink);padding:.45rem .7rem;font:600 .85rem var(--f-body)}
+.drift-sel button[aria-pressed="true"]{background:var(--d-orange);border-color:var(--d-orange);color:#111}
+.drift-zonas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.6rem}
+.dz{background:var(--d-zone);border:1px solid var(--d-line);padding:.6rem .7rem;display:grid;gap:.5rem;align-content:start;min-width:0}
+.dz h4{margin:0;font:600 .8rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--d-orange)}
+.dz p{font-size:.85rem;color:var(--d-muted);margin:0}
+.knobs{display:flex;flex-wrap:wrap;gap:.5rem .7rem}
+.kn{display:grid;justify-items:center;gap:.1rem;width:64px;text-align:center}
+.kn svg{width:44px;height:44px}
+.kn .kl{font:500 .68rem var(--f-mono);color:var(--d-muted);line-height:1.15}
+.kn .kv{font:600 .74rem var(--f-mono);color:var(--d-ink);line-height:1.15}
+.kn.cambia .kv{color:var(--d-orange)}
+.sel-box{display:grid;gap:.1rem;min-width:64px}
+.sel-box .kv{border:1px solid var(--d-line);background:#111;padding:.15rem .35rem;font:600 .74rem var(--f-mono);color:var(--d-ink)}
+.sel-box.cambia .kv{color:var(--d-orange)}
+.adsr{width:100%;height:auto;max-width:280px;background:#111;border:1px solid var(--d-line)}
+.drift-play{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.drift-play .nota{font-size:.85rem;color:var(--d-muted)}
+.drift .btn{border-color:var(--d-orange);background:var(--d-orange);color:#111}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap" id="top">
+<header>
+  <span class="label">Monte Oscura · Escuela de teclado electrónico</span>
+  <div class="hrow">
+    <h1>Comandante<br>Monte Oscura</h1>
+    <div class="modo" role="group" aria-label="Con qué tocas">
+      <span class="label">Toco con</span>
+      <div class="seg">
+        <button id="m-lk" type="button" aria-pressed="true">Launchkey + Ableton</button>
+        <button id="m-pc" type="button" aria-pressed="false">Ordenador o móvil</button>
+      </div>
+    </div>
+  </div>
+  <p class="sub">Aprender a hacer música desde el electropop y el industrial: Kraftwerk y Conrad Schnitzler como pilares, y con ellos DAF, Der Plan, Felix Kubin, Diseño Corbusier y Macromassa.</p>
+  <div class="bt">
+    <label for="btMs">Compensación Bluetooth</label>
+    <input id="btMs" type="range" min="0" max="300" step="5" value="0" aria-describedby="btAyuda">
+    <span class="bt-val" id="btVal">0 ms</span>
+    <button class="btn sm" type="button" id="btCal">Calibrar</button>
+    <span class="nofocus" id="btAyuda" style="flex-basis:100%">Con cascos o altavoz Bluetooth el sonido llega tarde. Sube este valor y las luces y la corrección de «Sigue la luz» irán a la par con lo que oyes. Con cable, déjalo en 0.</span>
+  </div>
+  <div class="midi-bar" id="midiBar">
+    <button class="btn primary" type="button" id="midiBtn">Conectar Launchkey</button>
+    <span class="midi-luz" id="midiLuz" aria-hidden="true"></span>
+    <span id="midiEstado">Enchufa el Launchkey por USB, cierra Ableton y pulsa el botón.</span>
+    <span class="nofocus" id="midiUlt" style="flex-basis:100%"></span>
+  </div>
+  <div class="cal" id="calPanel" hidden>
+    <span class="label">Calibrar el retraso</span>
+    <p>Pulsa «Empezar»: sonará un clic cada segundo con un destello rojo. Mueve el deslizador de arriba hasta que <b>veas el destello y oigas el clic a la vez</b>. Ese es tu retraso.</p>
+    <div class="cal-flash" id="calFlash" aria-hidden="true"></div>
+    <div class="transport"><button class="btn primary" type="button" id="calGo">Empezar</button><button class="btn" type="button" id="calFin">Listo</button></div>
+  </div>
+  <div class="temario" aria-label="Temario">
+    <button type="button" class="bloque activo" data-b="0">0 · Tu estudio</button>
+    <button type="button" class="bloque activo" data-b="1">1 · Ritmo I</button>
+    <button type="button" class="bloque activo" data-b="2">2 · Teclado y lectura</button>
+    <button type="button" class="bloque" data-b="3">3 · Ritmo II</button>
+    <button type="button" class="bloque" data-b="4">4 · Intervalos</button>
+    <button type="button" class="bloque" data-b="5">5 · Escalas y tonalidad</button>
+    <button type="button" class="bloque" data-b="6">6 · Modos oscuros</button>
+    <button type="button" class="bloque" data-b="7">7 · Acordes</button>
+    <button type="button" class="bloque" data-b="8">8 · Armonía</button>
+    <button type="button" class="bloque" data-b="9">9 · Melodía y contrapunto</button>
+    <button type="button" class="bloque" data-b="10">10 · Diseño de sonido</button>
+    <button type="button" class="bloque" data-b="11">11 · Forma y análisis</button>
+    <button type="button" class="bloque" data-b="12">12 · Componer</button>
+  </div>
+  <div class="bloque-info" id="bloqueInfo" hidden></div>
+</header>
+
+<div class="mision" id="clase1">
+  <span class="label">Clase 1 · Bloques 0 y 1 · Misión</span>
+  <h2>El pulso de la máquina</h2>
+  <p>Al terminar esta clase tendrás un loop de 4 compases: una caja de ritmos que no se detiene y un bajo de una sola nota encima. Es el esqueleto de muchos temas de Kraftwerk y la base sobre la que DAF construyó la EBM.</p>
+</div>
+
+<!-- 1 PULSO -->
+<section>
+  <div class="sec-head"><span class="label">Lección 1</span><h2>El pulso</h2></div>
+  <p>El pulso es el latido de la canción: un golpe regular que nunca cambia. Lo que llevas siguiendo con el pie toda la vida en un concierto es el pulso. En la música clásica un director acelera y frena. En Kraftwerk, no: el pulso lo marca una máquina, y la máquina no se cansa. Esa rigidez es justamente el sonido que buscas.</p>
+  <p>La velocidad del pulso se mide en <b>BPM</b> (golpes por minuto). Como operador de vídeo ya lo conoces de otra forma: es como los fotogramas por segundo, pero de música. A 120 BPM hay dos golpes cada segundo.</p>
+  <div class="ref"><b>Escucha con esto en la cabeza:</b> pon cualquier tema de Kraftwerk de la época de <i>Trans-Europe Express</i> o <i>The Man-Machine</i>, o «Ballet Statique» de Conrad Schnitzler (del disco <i>Con</i>, 1978), y da palmadas en cada golpe. Notarás que el pulso es idéntico del primer al último segundo.</div>
+  <div class="figure">
+    <div class="beats" aria-hidden="true"><div class="beat" data-b="0">1</div><div class="beat" data-b="1">2</div><div class="beat" data-b="2">3</div><div class="beat" data-b="3">4</div></div>
+    <div class="transport">
+      <button class="btn primary js-play" type="button">▶ Escuchar el pulso</button>
+      <label class="bpm" for="bpm1">BPM <input id="bpm1" class="js-bpm" type="range" min="70" max="160" value="110"> <span class="js-bpmv">110</span></label>
+    </div>
+    <span class="cap">Cada círculo se enciende en un golpe. Cuenta en voz alta «uno, dos, tres, cuatro» con él.</span>
+  </div>
+</section>
+
+<!-- 2 COMPÁS Y REJILLA -->
+<section>
+  <div class="sec-head"><span class="label">Lección 2</span><h2>El compás y la rejilla de 16</h2></div>
+  <p>Los golpes se agrupan de cuatro en cuatro. Cada grupo de 4 es un <b>compás</b>. Casi todo el electropop y el industrial de los 80 va en compases de 4, porque así es como piensan las cajas de ritmos.</p>
+  <p>Cada golpe se puede partir en trozos más pequeños. Aquí está lo que tenías «difuso», dicho en idioma de máquina:</p>
+  <div class="cols">
+    <div class="figure"><span class="label">Negra</span><p>Un golpe entero. 4 por compás. Es el bombo «pum, pum, pum, pum».</p></div>
+    <div class="figure"><span class="label">Corchea</span><p>Medio golpe. 8 por compás. Se cuenta «1 y 2 y 3 y 4 y».</p></div>
+    <div class="figure"><span class="label">Semicorchea</span><p>Un cuarto de golpe. 16 por compás. Se cuenta «1 e y a 2 e y a…». Es el charles nervioso de Kraftwerk.</p></div>
+  </div>
+  <p>Las cajas de ritmos (y Ableton) dibujan un compás como una fila de <b>16 casillas</b>, una por semicorchea. Míralo:</p>
+  <div class="figure">
+    <div class="scroll"><div class="grid16" id="rejilla"></div></div>
+    <span class="cap">Las líneas gruesas separan los 4 golpes. La casilla roja recorre la rejilla cuando pulsas play.</span>
+  </div>
+  <div class="ref"><b>La idea clave:</b> en un piano clásico se lee una partitura. En nuestra música se piensa en casillas encendidas o apagadas. Es más parecido a la línea de tiempo de DaVinci que a un pentagrama.</div>
+</section>
+
+<!-- 3 CAJA DE RITMOS -->
+<section>
+  <div class="sec-head"><span class="label">Lección 3</span><h2>Tu caja de ritmos</h2></div>
+  <p>Ahora enciende y apaga casillas tú. Cada fila es un sonido. Carga uno de los tres patrones de ejemplo, escúchalo y luego cámbialo. No puedes romper nada.</p>
+  <div class="cols">
+    <div class="ref"><b>Motor, al estilo DAF.</b> Bombo en negras, charles en corcheas, caja en el 2 y el 4. Seco y repetitivo: el suelo sobre el que DAF ponía su bajo secuenciado.</div>
+    <div class="ref"><b>Robot, al estilo Kraftwerk.</b> Charles en semicorcheas, caja seca en 2 y 4, bombo con un golpe sincopado. Ordenado como una cadena de montaje.</div>
+    <div class="ref"><b>Taller, al estilo Der Plan y Felix Kubin.</b> Una caja de ritmos de juguete con golpes que caen donde no los esperas. Electrónica casera y con humor.</div>
+  </div>
+  <div class="figure">
+    <div class="transport">
+      <button class="btn primary js-play" type="button">▶ Play</button>
+      <label class="bpm" for="bpm2">BPM <input id="bpm2" class="js-bpm" type="range" min="70" max="160" value="110"> <span class="js-bpmv">110</span></label>
+    </div>
+    <div class="presets">
+      <span class="label" style="align-self:center">Patrones</span>
+      <button class="btn sm" type="button" data-preset="motor">Motor</button>
+      <button class="btn sm" type="button" data-preset="robot">Robot</button>
+      <button class="btn sm" type="button" data-preset="taller">Taller</button>
+      <button class="btn sm" type="button" data-preset="vacio">Vaciar</button>
+    </div>
+    <div class="scroll"><div class="seq" id="seq"></div></div>
+    <span class="cap">Pulsa una casilla para encenderla o apagarla. Cada bloque de 4 casillas es un golpe.</span>
+  </div>
+</section>
+
+<!-- 4 PRIMERA NOTA -->
+<section>
+  <div class="sec-head"><span class="label">Lección 4</span><h2>Tu primera nota: el Do</h2></div>
+  <p>Mira las teclas negras: van en grupos de <b>dos</b> y de <b>tres</b>. Ese dibujo se repite por todo el teclado y es tu mapa. La tecla blanca justo a la izquierda de cada grupo de dos negras es un <b>Do</b>. Encuentra todos los Do de tu teclado antes de seguir.</p>
+  <div class="figure kb">
+    <div id="kb-mapa"></div>
+    <span class="cap">Los Do están en rojo. Arriba, el nombre en inglés, que es el que verás en Ableton y en la pantalla del Launchkey.</span>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Español</th><td>Do</td><td>Re</td><td>Mi</td><td>Fa</td><td>Sol</td><td>La</td><td>Si</td></tr>
+    <tr><th>Ableton</th><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>A</td><td>B</td></tr>
+  </table></div>
+  <p>El número que acompaña a la letra es la <b>octava</b>: C1 es un Do grave, C3 uno medio, C4 uno agudo. Es la misma nota más grave o más aguda.</p>
+  <h3>El ejercicio: el bajo de una nota</h3>
+  <p>Con el patrón <b>Motor</b> sonando, toca el Do en cada <b>corchea</b> («1 y 2 y 3 y 4 y»). Ocho veces por compás, sin parar, sin acelerar. Suena a poca cosa, pero es exactamente lo que hace una secuencia de Conrad Schnitzler: una nota que se repite hasta hipnotizar. Cuando te salga, prueba la variante <b>octavas</b>: alterna un Do grave y un Do agudo, la base de muchos bajos de Kraftwerk y de la EBM que vino después.</p>
+  <div class="figure solo-lk">
+    <span class="modo-tag">Con el Launchkey</span>
+    <p>Pulsa <b>Octave −</b> una vez para tener los Do graves a mano. Toca con un solo dedo, el índice, y deja la muñeca suelta. Mira el pie: si va con el bombo, vas bien.</p>
+  </div>
+  <div class="figure solo-pc">
+    <span class="modo-tag">Con el teclado del ordenador</span>
+    <p>Abre el panel de práctica de abajo. El Do es la tecla <kbd>A</kbd> y el Do agudo la <kbd>K</kbd>. Activa «Sigue la luz» y el cuaderno te dirá si llegas a tiempo.</p>
+  </div>
+</section>
+
+<!-- PRÁCTICA -->
+<section id="practica">
+  <div class="sec-head"><span class="label">Práctica</span><h2>Ahora tócalo</h2></div>
+
+  <div class="solo-lk" style="display:grid;gap:1rem">
+    <span class="modo-tag">En casa: Launchkey 37 + Ableton Live 12</span>
+    <ol class="pasos">
+      <li>Abre Ableton y pon el tempo arriba a la izquierda en <b>110</b>.</li>
+      <li><b>Pista 1, la caja de ritmos.</b> En el navegador, ve a <i>Drums</i> y arrastra cualquier kit (un Drum Rack) a una pista MIDI. Los kits de estilo 808 o 909 son perfectos para esto.</li>
+      <li>Los pads del Launchkey ya están en <b>modo Drum</b> (es el modo por defecto; si no, mantén <b>Shift</b> y pulsa el pad de modo Drum). En casi todos los kits, el pad de abajo a la izquierda (C1) es el bombo, D1 la caja y F#1 el charles cerrado.</li>
+      <li>Activa el metrónomo con el botón <b>Metronome</b> del Launchkey. En la vista Session, selecciona una casilla vacía de la pista y pulsa <b>Record</b>. Toca el patrón Motor en los pads durante 4 compases.</li>
+      <li>¿Ha quedado torcido? Pulsa <b>Quantise</b> en el Launchkey y las notas se pegan a la rejilla. No es trampa: es como trabajan las máquinas.</li>
+      <li><b>Pista 2, el bajo.</b> Crea otra pista MIDI y arrastra <b>Drift</b> (está en <i>Instruments</i> y viene en todas las ediciones de Live 12). Elige un preset de la carpeta <i>Bass</i>.</li>
+      <li>Toca el Do en corcheas encima del ritmo. Si te ha salido bien sin estar grabando, pulsa <b>Capture MIDI</b>: Ableton recupera lo que acabas de tocar.</li>
+    </ol>
+    <div class="ref">¿Quieres practicar con el ritmo de esta página en vez de con Ableton? También puedes abrir el panel de abajo y tocar con el teclado del ordenador.</div>
+  </div>
+
+  <details class="portatil" id="panel">
+    <summary>Practicar con el teclado del ordenador</summary>
+    <div class="pbody">
+      <p class="solo-pc"><span class="modo-tag">Fuera de casa</span><br>Esta es tu sala de ensayo portátil. Ponte auriculares: los altavoces del portátil casi no dan graves.</p>
+      <div class="transport">
+        <button class="btn primary js-play" type="button">▶ Play</button>
+        <label class="bpm" for="bpm3">BPM <input id="bpm3" class="js-bpm" type="range" min="70" max="160" value="110"> <span class="js-bpmv">110</span></label>
+        <label class="bpm" for="bajoAuto">Bajo de ejemplo
+          <select id="bajoAuto"><option value="off">Apagado</option><option value="una">Una nota</option><option value="oct">Octavas</option></select>
+        </label>
+        <label class="bpm" for="sigue"><input id="sigue" type="checkbox"> Sigue la luz</label>
+      </div>
+      <p class="nofocus solo-lk">Para tocar aquí con el Launchkey usa el botón «Conectar Launchkey» de arriba del todo.</p>
+      <div class="kb"><div id="kb-play" class="kb-host"></div></div>
+      <div class="chips">
+        <span class="chip solo-teclas"><kbd>A</kbd> a <kbd>Ñ</kbd> teclas blancas</span>
+        <span class="chip solo-teclas"><kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> negras</span>
+        <span class="chip solo-teclas"><kbd>Z</kbd> octava abajo · <kbd>X</kbd> octava arriba</span>
+        <span class="octbtns"><button class="btn sm" type="button" id="octDown">Octava −</button><span class="chip">Octava actual: <b class="js-oct">C2</b></span><button class="btn sm" type="button" id="octUp">Octava +</button></span>
+      </div>
+      <div>
+        <span class="label">Pads de batería: teclas 1 a 4</span>
+        <div class="drumkeys" id="drumkeys"></div>
+      </div>
+      <div class="feedback" aria-live="polite">
+        <span class="fb-main" id="fb">—</span>
+        <span id="fbms" class="nofocus">Activa «Sigue la luz», dale a Play y toca el Do en cada corchea.</span>
+        <span class="chip">Seguidas a tiempo: <b id="racha">0</b></span>
+        <span class="chip">Mejor racha: <b id="mejor">0</b></span>
+      </div>
+      <p class="nofocus">Si no suena nada, toca o haz clic en cualquier parte del panel primero: el navegador solo deja sonar la página después de un toque. En el móvil, quita el modo silencio y usa auriculares.</p>
+    </div>
+  </details>
+</section>
+
+<!-- GEMINI -->
+<section>
+  <div class="sec-head"><span class="label">Para Gemini</span><h2>Pídele el audio y el vídeo</h2></div>
+  <p>Copia uno de estos textos y pégalo en Gemini. El de audio te da un ejemplo para tocar encima; el de vídeo, una explicación visual de la clase.</p>
+  <div class="prompt">
+    <div class="row"><span class="label">Prompt de audio</span><button class="btn sm js-copy" type="button" data-target="p-audio">Copiar</button></div>
+<pre id="p-audio">Crea una pista instrumental de 60 segundos a 110 BPM, en compás de 4/4, con estética de electropop y música industrial de finales de los 70 y principios de los 80 (en la línea de Kraftwerk, Conrad Schnitzler y DAF, sin copiar ninguna canción).
+Estructura:
+- 0:00 a 0:15: solo caja de ritmos analógica. Bombo en cada tiempo (negras), caja seca en los tiempos 2 y 4, charles cerrado en corcheas.
+- 0:15 a 0:45: entra un bajo de sintetizador analógico, sonido de onda de sierra con filtro cerrado, tocando una única nota Do (C2) en corcheas, ocho veces por compás, sin variaciones.
+- 0:45 a 1:00: el bajo pasa a alternar Do grave y Do una octava más agudo en corcheas.
+Sonido seco, frío, mecánico y sin reverb. Sin voces ni melodía: quiero tocar yo encima.</pre>
+  </div>
+  <div class="prompt">
+    <div class="row"><span class="label">Prompt de vídeo</span><button class="btn sm js-copy" type="button" data-target="p-video">Copiar</button></div>
+<pre id="p-video">Crea un vídeo explicativo de unos 60 segundos, en español, para alguien que nunca ha tocado un teclado y quiere hacer electropop y música industrial de los 80.
+Estética: estudio de música electrónica oscuro, luz fría, detalles en rojo, ambiente de sala de máquinas.
+Contenido:
+1. Primer plano de un teclado MIDI de 37 teclas. Se iluminan los grupos de dos y tres teclas negras.
+2. Una flecha señala la tecla blanca a la izquierda de cada grupo de dos negras y un texto dice: «Esto es un Do (C)».
+3. Una rejilla de 16 casillas aparece en pantalla: se encienden 4 (negras), luego 8 (corcheas) y luego 16 (semicorcheas), mientras una voz cuenta «uno, dos, tres, cuatro» y después «uno y dos y tres y cuatro y».
+4. Una mano toca la tecla Do ocho veces por compás, sincronizada con una caja de ritmos a 110 BPM.
+Tono: claro, tranquilo y directo, como un profesor paciente.</pre>
+  </div>
+</section>
+
+<!-- SONIDO ABLETON -->
+<section>
+  <div class="sec-head"><span class="label">Sonido en Ableton</span><h2>Cómo hacer que suene a ellos</h2></div>
+  <p>Ableton no trae «el sonido de Kraftwerk» en un botón, pero con sus instrumentos te acercas mucho. Estos son los ajustes de partida para esta clase. Con tu Live 12 Suite tienes todos los instrumentos y efectos que se nombran aquí.</p>
+  <div class="figure" id="driftGuia" style="gap:.9rem">
+    <span class="label">Gráfica · Drift paso a paso</span>
+    <p>Este es el panel de <b>Drift</b> tal como lo ves en Ableton, dividido por zonas. Elige un sonido y verás dónde poner cada rueda. Los valores en naranja son los que tienes que cambiar respecto al preset vacío de Drift; el resto déjalo como está. Pulsa «Escúchalo» para oír una aproximación hecha en esta página.</p>
+    <div class="drift">
+      <div class="drift-sel" role="group" aria-label="Sonido">
+        <button type="button" data-ds="kraftwerk" aria-pressed="true">Bajo frío · Kraftwerk</button>
+        <button type="button" data-ds="daf" aria-pressed="false">Bajo EBM · DAF</button>
+        <button type="button" data-ds="schnitzler" aria-pressed="false">Secuencia · Schnitzler</button>
+        <button type="button" data-ds="juguete" aria-pressed="false">Juguete · Der Plan / Kubin</button>
+        <button type="button" data-ds="lectura" aria-pressed="false">Tono claro · para practicar</button>
+        <button type="button" data-ds="flauta" aria-pressed="false">Flauta electrónica · Kraftwerk</button>
+      </div>
+      <div class="drift-play">
+        <button class="btn sm" type="button" id="driftOir">▶ Escúchalo</button>
+        <span class="nota" id="driftNota"></span>
+      </div>
+      <div class="drift-zonas" id="driftZonas"></div>
+    </div>
+    <span class="cap">Cómo se cambia cada cosa: las ruedas se giran arrastrando con el ratón arriba y abajo (o con los encoders del Launchkey en modo Plugin, Shift + Pad 1). Las formas de onda y los menús se eligen pulsando en su nombre. Doble clic en una rueda la devuelve a su valor por defecto.</span>
+  </div>
+
+  <div class="cols">
+    <div class="figure">
+      <span class="label">Batería de máquina</span>
+      <p><b>Drum Rack</b> con un kit de estilo 808 o 909 (escribe «808» o «909» en el buscador del navegador). Para el sonido Kraftwerk, acorta el <i>Decay</i> de cada pad: golpes secos, cortos, sin cola y sin reverb.</p>
+    </div>
+    <div class="figure">
+      <span class="label">Secuencia, al estilo Conrad Schnitzler</span>
+      <p><b>Drift</b> con onda de sierra o cuadrada y un <b>LFO</b> muy lento conectado al corte del filtro, para que la misma nota cambie de color poco a poco. Mientras suena, gira los encoders del Launchkey (Shift + Pad 1) y graba ese movimiento: así improvisaba Schnitzler.</p>
+    </div>
+    <div class="figure">
+      <span class="label">Bajo frío, al estilo Kraftwerk</span>
+      <p><b>Drift</b>: oscilador 1 en onda de sierra, filtro bajo (<i>Low-pass</i>) casi cerrado con algo de resonancia y una envolvente de filtro corta, para que cada nota haga «tuc». Nada de reverb.</p>
+    </div>
+    <div class="figure">
+      <span class="label">Bajo EBM, al estilo DAF</span>
+      <p><b>Drift</b> en modo Mono con sierra, filtro con bastante resonancia y envolvente de filtro corta, pasado por <b>Saturator</b>. DAF usaba un Korg MS-20: el truco es mover el corte del filtro con un encoder mientras el bajo suena.</p>
+    </div>
+    <div class="figure">
+      <span class="label">Sinte de juguete, al estilo Der Plan y Felix Kubin</span>
+      <p><b>Drift</b> con onda cuadrada y un poco de desafinación entre osciladores, más <b>Redux</b> para bajar la calidad. Sonidos baratos y simpáticos, como un casio viejo.</p>
+    </div>
+  </div>
+  <div class="ref"><b>Un aviso honesto:</b> yo no oigo el audio. Estos ajustes salen de cómo funcionan los instrumentos de Ableton y de cómo se hicieron esos discos. Tu oído decide: si algo no suena como esperas, dímelo y lo afinamos.</div>
+</section>
+
+<!-- TOCA CON LOS CLÁSICOS -->
+<section class="clasicos" id="clasicos1" data-cl="1"></section>
+
+<!-- CHECKLIST -->
+<!-- TEST CLASE 1 -->
+<section class="test" id="test1" data-cl="1"></section>
+
+<section>
+  <div class="sec-head"><span class="label">Para comprobar lo que sabes</span><h2>¿Misión cumplida?</h2></div>
+  <div class="check" id="check">
+    <label><input type="checkbox" id="c1"> Sé contar «1 y 2 y 3 y 4 y» con el ritmo Motor sin perderme.</label>
+    <label><input type="checkbox" id="c2"> Encuentro cualquier Do del teclado en menos de dos segundos.</label>
+    <label><input type="checkbox" id="c3"> He creado mi propio patrón de batería cambiando casillas.</label>
+    <label><input type="checkbox" id="c4"> Toco el Do en corcheas durante 4 compases sin acelerar (racha de 32 en «Sigue la luz»).</label>
+    <label><input type="checkbox" id="c5"> Tengo el loop grabado en Ableton: batería + bajo de una nota.</label>
+  </div>
+  <p class="nofocus">Esta lista es solo para ti: no bloquea nada. Puedes saltar a cualquier bloque del temario cuando quieras. Las casillas se guardan en este navegador.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="label">Glosario de la clase</span><h2>Palabras nuevas</h2></div>
+  <dl>
+    <dt>Pulso</dt><dd>El latido regular de la canción.</dd>
+    <dt>BPM</dt><dd>Golpes por minuto. La velocidad del pulso.</dd>
+    <dt>Compás</dt><dd>Grupo de 4 pulsos. La unidad con la que se construye todo.</dd>
+    <dt>Negra</dt><dd>Un pulso entero. 4 por compás.</dd>
+    <dt>Corchea</dt><dd>Medio pulso. 8 por compás. «1 y 2 y…».</dd>
+    <dt>Semicorchea</dt><dd>Un cuarto de pulso. 16 por compás. Cada casilla de la rejilla.</dd>
+    <dt>Octava</dt><dd>La misma nota, más grave o más aguda. C1, C2, C3…</dd>
+    <dt>Cuantizar</dt><dd>Pegar las notas a la rejilla para que queden perfectas.</dd>
+  </dl>
+</section>
+
+<!-- ===================== CLASE 2 ===================== -->
+<div class="mision" id="clase2">
+  <span class="label">Clase 2 · Bloque 2 · Misión</span>
+  <h2>Teclado y lectura</h2>
+  <p>Al terminar esta clase sabrás leer notas en el pentagrama (clave de sol y clave de fa), nombrar todas las teclas, incluidas las negras, y tocar una secuencia al estilo Schnitzler con los dedos correctos. Es lo mismo que se aprende el primer año de lenguaje musical, pero con tus máquinas.</p>
+</div>
+
+<!-- C2 · 1 TONO Y SEMITONO -->
+<section>
+  <div class="sec-head"><span class="label">Lección 1</span><h2>Tono y semitono</h2></div>
+  <p>En la Clase 1 encontraste el Do. Ahora, el resto: las teclas blancas se llaman <b>Do, Re, Mi, Fa, Sol, La, Si</b> y vuelven a empezar. Entre dos teclas pegadas, sean blancas o negras, hay un <b>semitono</b>: la distancia más pequeña del teclado. Dos semitonos forman un <b>tono</b>.</p>
+  <p>Fíjate en un detalle que lo explica todo: entre <b>Mi y Fa</b>, y entre <b>Si y Do</b>, no hay tecla negra. Por eso esas parejas están a un semitono, y las demás blancas vecinas a un tono.</p>
+  <div class="figure kb">
+    <div id="kb-tonos"></div>
+    <div class="presets">
+      <button class="btn sm" type="button" data-tono="60,62">Tono: Do → Re</button>
+      <button class="btn sm" type="button" data-tono="64,65">Semitono: Mi → Fa</button>
+      <button class="btn sm" type="button" data-tono="65,67">Tono: Fa → Sol</button>
+      <button class="btn sm" type="button" data-tono="71,72">Semitono: Si → Do</button>
+      <button class="btn sm" type="button" data-tono="60,61">Semitono: Do → Do♯</button>
+    </div>
+    <span class="cap">Pulsa un botón: suenan las dos notas y se encienden sus teclas. Escucha la diferencia: el semitono suena más «apretado».</span>
+  </div>
+  <div class="ref"><b>Dónde lo oyes:</b> los bajos y las melodías de Kraftwerk se mueven casi siempre por las teclas blancas, a tonos y semitonos, sin adornos. Esa sencillez es parte de su sonido.</div>
+</section>
+
+<!-- C2 · 2 SOSTENIDOS Y BEMOLES -->
+<section>
+  <div class="sec-head"><span class="label">Lección 2</span><h2>Sostenidos y bemoles</h2></div>
+  <p>Las teclas negras no tienen nombre propio: se nombran a partir de sus vecinas blancas.</p>
+  <div class="cols">
+    <div class="figure"><span class="label">Sostenido ♯</span><p>Sube un semitono. La negra a la derecha del Do es <b>Do♯</b> (en Ableton, C#).</p></div>
+    <div class="figure"><span class="label">Bemol ♭</span><p>Baja un semitono. Esa misma negra, mirada desde el Re, es <b>Re♭</b> (Db).</p></div>
+    <div class="figure"><span class="label">Dos nombres, una tecla</span><p>Do♯ y Re♭ suenan igual. En la escuela esto se llama <b>enarmonía</b>. Ableton siempre usa el nombre con ♯.</p></div>
+  </div>
+  <div class="figure kb">
+    <div id="kb-alter"></div>
+    <div class="fb-main" id="alterNombre" aria-live="polite">Toca una tecla</div>
+    <span class="cap">Toca cualquier tecla, sobre todo las negras: verás sus dos nombres y la oirás.</span>
+  </div>
+</section>
+
+<!-- C2 · 3 PENTAGRAMA -->
+<section>
+  <div class="sec-head"><span class="label">Lección 3</span><h2>El pentagrama y las claves</h2></div>
+  <p>El <b>pentagrama</b> son cinco líneas. Cada nota se escribe en una línea o en un espacio: cuanto más arriba, más aguda. La <b>clave</b> del principio dice qué nota es cada línea.</p>
+  <div class="cols">
+    <div class="figure">
+      <span class="label">Clave de sol · mano derecha</span>
+      <div class="staff" id="st-sol"></div>
+      <p><b>Líneas</b> de abajo arriba: Mi, Sol, Si, Re, Fa.<br><b>Espacios</b>: Fa, La, Do, Mi.</p>
+    </div>
+    <div class="figure">
+      <span class="label">Clave de fa · mano izquierda</span>
+      <div class="staff" id="st-fa"></div>
+      <p><b>Líneas</b> de abajo arriba: Sol, Si, Re, Fa, La.<br><b>Espacios</b>: La, Do, Mi, Sol.</p>
+    </div>
+  </div>
+  <p>El <b>Do central</b> está justo entre las dos claves, en una rayita añadida (línea adicional). Ojo con su nombre: en los libros se llama <b>C4</b>, pero <b>Ableton lo llama C3</b>. Es la misma tecla; solo cambia la etiqueta. En este cuaderno uso siempre los nombres de Ableton.</p>
+  <div class="ref"><b>¿Por qué dos claves?</b> El teclado es tan ancho que una sola clave no basta. La de sol es para lo agudo (melodías, secuencias) y la de fa para lo grave (bajos). Como en Kraftwerk: mano derecha para la melodía, mano izquierda para el bajo.</div>
+
+  <h3>Lector de notas</h3>
+  <p>Aparece una nota: tócala en tu teclado (cualquier octava vale). Empieza con la clave de sol y, cuando vayas rápido, pasa a la de fa.</p>
+  <div class="figure">
+    <div class="presets" role="group" aria-label="Clave del juego">
+      <button class="btn sm" type="button" data-lclave="sol" aria-pressed="true">Clave de sol</button>
+      <button class="btn sm" type="button" data-lclave="fa" aria-pressed="false">Clave de fa</button>
+      <button class="btn sm" type="button" data-lclave="mix" aria-pressed="false">Mezcla</button>
+      <label class="bpm" for="lNombres"><input type="checkbox" id="lNombres"> Ver el nombre</label>
+    </div>
+    <div class="staff staff-big" id="st-lector"></div>
+    <div class="feedback" aria-live="polite">
+      <span class="fb-main" id="lFb">—</span>
+      <span class="nofocus" id="lInfo">Pulsa «Empezar» y toca la nota que veas.</span>
+    </div>
+    <div class="transport">
+      <button class="btn primary" type="button" id="lGo">Empezar</button>
+      <span class="chip">Aciertos: <b id="lOk">0</b></span>
+      <span class="chip">Seguidos: <b id="lRacha">0</b></span>
+      <span class="chip">Mejor racha: <b id="lMejor">0</b></span>
+    </div>
+    <div class="kb"><div class="kb-host"></div></div>
+    <span class="cap solo-lk">Con el Launchkey: pulsa «Conectar Launchkey» arriba del todo o juega con este teclado.</span>
+    <span class="cap solo-pc">Toca en este teclado o usa las teclas <kbd>A</kbd> a <kbd>Ñ</kbd> del ordenador.</span>
+  </div>
+</section>
+
+<!-- C2 · 4 DIGITACIÓN -->
+<section>
+  <div class="sec-head"><span class="label">Lección 4 · Técnica</span><h2>Los dedos tienen número</h2></div>
+  <p>En cualquier partitura de teclado, los dedos se numeran igual en las dos manos: <b>1 el pulgar, 2 el índice, 3 el corazón, 4 el anular y 5 el meñique</b>. La forma más básica de colocar la mano es la <b>posición de cinco dedos</b>: un dedo por tecla, desde el Do hasta el Sol.</p>
+  <div class="figure">
+    <div id="manos"></div>
+    <div class="cols">
+      <div class="kb"><span class="label">Mano izquierda · Do a Sol graves</span><div id="kb-mi"></div></div>
+      <div class="kb"><span class="label">Mano derecha · Do a Sol centrales</span><div id="kb-md"></div></div>
+    </div>
+    <span class="cap">Fíjate en que la mano izquierda empieza con el meñique (5) y la derecha con el pulgar (1). Dedos curvados, como si sujetaras una pelota pequeña, y muñeca suelta.</span>
+  </div>
+  <div class="ref"><b>¿Por qué importa?</b> Con el dedo correcto, una secuencia de Schnitzler o un bajo de DAF salen solos durante minutos sin cansarte. Con un solo dedo, como hiciste en la Clase 1, te atascas en cuanto la secuencia corre.</div>
+</section>
+
+<!-- C2 · 5 SIGUE LA PARTITURA -->
+<section>
+  <div class="sec-head"><span class="label">Lección 5 · Lectura y técnica juntas</span><h2>Sigue la partitura</h2></div>
+  <p>Ahora lo juntas todo: lees, pones el dedo que marca el número y tocas en corcheas con la caja de ritmos. La nota que toca se pone roja en el pentagrama y su tecla se ilumina.</p>
+  <div class="figure">
+    <div class="presets" role="group" aria-label="Partitura">
+      <button class="btn sm" type="button" data-pieza="cinco" aria-pressed="true">Cinco dedos</button>
+      <button class="btn sm" type="button" data-pieza="schnitzler" aria-pressed="false">Secuencia · Schnitzler</button>
+      <button class="btn sm" type="button" data-pieza="bajo" aria-pressed="false">Bajo · Kraftwerk</button>
+    </div>
+    <p class="nofocus" id="piezaTxt"></p>
+    <div class="staff staff-big" id="st-pieza"></div>
+    <div class="transport">
+      <button class="btn primary" type="button" id="piezaPlay">▶ Tocar con la caja de ritmos</button>
+      <label class="bpm" for="bpm4">BPM <input id="bpm4" class="js-bpm" type="range" min="70" max="160" value="110"> <span class="js-bpmv">110</span></label>
+      <label class="bpm" for="ejemplo2"><input type="checkbox" id="ejemplo2"> Que suene el ejemplo</label>
+    </div>
+    <div class="kb"><div id="kb-c2" class="kb-host"></div></div>
+    <div class="octbtns"><button class="btn sm" type="button" id="octDown2">Octava −</button><span class="chip">Octava actual: <b class="js-oct">C2</b></span><button class="btn sm" type="button" id="octUp2">Octava +</button></div>
+    <div class="feedback" aria-live="polite">
+      <span class="fb-main js-fb">—</span>
+      <span class="nofocus js-fbms">Dale a tocar y sigue la nota roja.</span>
+      <span class="chip">Seguidas a tiempo: <b class="js-racha">0</b></span>
+    </div>
+    <span class="cap">Empieza lento (90 BPM) y con «Que suene el ejemplo» activado. Cuando te salga, quítalo y tócalo tú solo.</span>
+  </div>
+</section>
+
+<!-- C2 · 6 OÍDO -->
+<section>
+  <div class="sec-head"><span class="label">Oído</span><h2>Dictado de tres notas</h2></div>
+  <p>El cuaderno toca tres notas de la posición de cinco dedos (Do, Re, Mi, Fa, Sol). Tú las repites en el teclado. Al final verás la respuesta escrita en el pentagrama. Es el mismo dictado que se hace en el conservatorio, y es la base para sacar temas de oído.</p>
+  <div class="figure">
+    <div class="transport">
+      <button class="btn primary" type="button" id="dGo">▶ Nuevo dictado</button>
+      <button class="btn" type="button" id="dRep">Repetir</button>
+      <span class="chip">Notas tocadas: <b id="dCuenta">0 / 3</b></span>
+    </div>
+    <div class="staff staff-big" id="st-dictado"></div>
+    <div class="kb"><div class="kb-host"></div></div>
+    <div class="feedback" aria-live="polite"><span class="fb-main" id="dFb">—</span><span class="nofocus" id="dInfo">Escucha y luego toca las tres notas en orden.</span></div>
+  </div>
+</section>
+
+<!-- C2 · CONTEXTO -->
+<section>
+  <div class="sec-head"><span class="label">Contexto</span><h2>Leer o no leer</h2></div>
+  <p>Conrad Schnitzler venía de las artes plásticas: fue alumno de Joseph Beuys y trataba el sonido como un escultor trata el material. Kraftwerk, desde su estudio Kling Klang en Düsseldorf, construían sus temas con piezas sencillas y exactas, casi siempre en las teclas blancas. Dos caminos distintos, y los dos te sirven: leer te permite apuntar y recordar lo que inventas, y el oído te deja improvisar como Schnitzler.</p>
+</section>
+
+<!-- C2 · SONIDO ABLETON -->
+<section>
+  <div class="sec-head"><span class="label">Sonido en Ableton</span><h2>Dos sonidos para esta clase</h2></div>
+  <p>Para leer y practicar notas conviene un sonido claro, en el que se oiga bien la altura de cada nota. He añadido dos sonidos nuevos a la gráfica de Drift de la Clase 1.</p>
+  <div class="cols">
+    <div class="figure"><span class="label">Tono claro para practicar</span><p><b>Drift</b> con onda triangular, filtro abierto y sin efectos. Cada nota se distingue perfectamente: ideal para el lector y el dictado.</p><button class="btn sm" type="button" data-irdrift="lectura">Ver en la gráfica de Drift</button></div>
+    <div class="figure"><span class="label">Flauta electrónica, al estilo Kraftwerk</span><p>Florian Schneider tocaba la flauta antes de pasarse a las máquinas. <b>Drift</b> con onda senoidal, un poco de ruido y un vibrato lento con el LFO dan ese soplo electrónico.</p><button class="btn sm" type="button" data-irdrift="flauta">Ver en la gráfica de Drift</button></div>
+  </div>
+  <div class="figure solo-lk">
+    <span class="modo-tag">En Ableton</span>
+    <ol class="pasos">
+      <li>Crea una pista MIDI con Drift y pon el sonido «Tono claro».</li>
+      <li>Haz doble clic en una casilla vacía de la pista para crear un clip de 1 compás y ábrelo: verás el <b>piano roll</b>, con el teclado dibujado en vertical a la izquierda.</li>
+      <li>Dibuja con el ratón la secuencia «Cinco dedos» (Do Re Mi Fa Sol Fa Mi Re) en corcheas. Comprueba en el teclado vertical que cada nota está donde dice la partitura.</li>
+      <li>Ahora tócala tú con el Launchkey encima del clip, con los dedos 1-2-3-4-5-4-3-2.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- C2 · TOCA CON LOS CLÁSICOS -->
+<section class="clasicos" id="clasicos2" data-cl="2"></section>
+
+<!-- C2 · MISIÓN Y GLOSARIO -->
+<!-- TEST CLASE 2 -->
+<section class="test" id="test2" data-cl="2"></section>
+
+<section>
+  <div class="sec-head"><span class="label">Para comprobar lo que sabes</span><h2>¿Misión cumplida?</h2></div>
+  <div class="check" id="check2">
+    <label><input type="checkbox" id="c2-1"> Nombro las siete notas blancas y sé dónde hay semitono sin tecla negra.</label>
+    <label><input type="checkbox" id="c2-2"> Sé que Do♯ y Re♭ son la misma tecla.</label>
+    <label><input type="checkbox" id="c2-3"> Hago una racha de 10 en el lector con clave de sol.</label>
+    <label><input type="checkbox" id="c2-4"> Hago una racha de 10 en el lector con clave de fa.</label>
+    <label><input type="checkbox" id="c2-5"> Toco «Secuencia · Schnitzler» con los dedos 1-3-5-3 sin ejemplo.</label>
+    <label><input type="checkbox" id="c2-6"> Acierto tres dictados seguidos.</label>
+  </div>
+  <p class="nofocus">Esta lista es solo para ti: no bloquea nada.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="label">Glosario de la Clase 2</span><h2>Palabras nuevas</h2></div>
+  <dl>
+    <dt>Semitono</dt><dd>La distancia entre dos teclas pegadas.</dd>
+    <dt>Tono</dt><dd>Dos semitonos.</dd>
+    <dt>Sostenido ♯</dt><dd>Sube la nota un semitono.</dd>
+    <dt>Bemol ♭</dt><dd>Baja la nota un semitono.</dd>
+    <dt>Enarmonía</dt><dd>Dos nombres para el mismo sonido, como Do♯ y Re♭.</dd>
+    <dt>Pentagrama</dt><dd>Las cinco líneas donde se escriben las notas.</dd>
+    <dt>Clave</dt><dd>El signo del principio que dice qué nota es cada línea. Sol para lo agudo, fa para lo grave.</dd>
+    <dt>Línea adicional</dt><dd>Rayita corta para notas que se salen del pentagrama, como el Do central.</dd>
+    <dt>Digitación</dt><dd>Qué dedo toca cada nota. Del 1 (pulgar) al 5 (meñique).</dd>
+    <dt>Dictado</dt><dd>Escuchar notas y escribirlas o tocarlas sin verlas.</dd>
+  </dl>
+  <details class="extra">
+    <summary>Extra: prompt para Gemini</summary>
+    <div class="prompt">
+      <div class="row"><span class="label">Prompt de vídeo</span><button class="btn sm js-copy" type="button" data-target="p-video2">Copiar</button></div>
+<pre id="p-video2">Crea un vídeo explicativo de unos 60 segundos, en español, para alguien que empieza a leer música para hacer electropop al estilo de Kraftwerk.
+Estética: estudio electrónico oscuro, luz fría, detalles en rojo.
+1. Un pentagrama con clave de sol: se iluminan las líneas (Mi, Sol, Si, Re, Fa) y luego los espacios (Fa, La, Do, Mi), con su nombre.
+2. Lo mismo con la clave de fa: líneas Sol, Si, Re, Fa, La; espacios La, Do, Mi, Sol.
+3. El Do central en su línea adicional, entre las dos claves, y su tecla en un teclado MIDI de 37 teclas.
+4. Una mano derecha en posición de cinco dedos sobre Do-Re-Mi-Fa-Sol con los números 1 a 5 sobre los dedos, tocando 1-3-5-3 en bucle sobre una caja de ritmos a 110 BPM.
+Tono claro y tranquilo, como un profesor paciente.</pre>
+    </div>
+  </details>
+</section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Utilidades ---------- */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const noteName=m=>NAMES[m%12]+(Math.floor(m/12)-2); // convención de Ableton: MIDI 60 = C3
+
+/* ---------- Modo: Launchkey / ordenador ---------- */
+function setModo(m){
+  document.documentElement.dataset.modo=m;
+  $("#m-lk").setAttribute("aria-pressed",m==="lk");
+  $("#m-pc").setAttribute("aria-pressed",m==="pc");
+  if(m==="pc") $("#panel").open=true;
+  store.set("mo-modo",m);
+}
+$("#m-lk").onclick=()=>setModo("lk");
+$("#m-pc").onclick=()=>setModo("pc");
+setModo(store.get("mo-modo","lk"));
+
+/* ---------- Motor de audio (Web Audio) ---------- */
+let ctx=null, master=null, noiseBuf=null;
+function audio(){
+  if(ctx) { if(ctx.state==="suspended") ctx.resume(); return ctx; }
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain(); master.gain.value=.8;
+  const comp=ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+  noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+  const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  return ctx;
+}
+function env(g,t,a,peak,dec){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec);}
+function noise(t,dur){const s=ctx.createBufferSource();s.buffer=noiseBuf;s.start(t);s.stop(t+dur);return s;}
+const DRUMS={
+  kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);env(g,t,.002,1,.35);o.connect(g).connect(master);o.start(t);o.stop(t+.4);},
+  snare(t){const s=noise(t,.2),f=ctx.createBiquadFilter(),g=ctx.createGain();f.type="bandpass";f.frequency.value=1800;f.Q.value=.8;env(g,t,.001,.7,.16);s.connect(f).connect(g).connect(master);
+           const o=ctx.createOscillator(),g2=ctx.createGain();o.frequency.value=190;env(g2,t,.001,.35,.08);o.connect(g2).connect(master);o.start(t);o.stop(t+.1);},
+  hat(t){const s=noise(t,.06),f=ctx.createBiquadFilter(),g=ctx.createGain();f.type="highpass";f.frequency.value=7500;env(g,t,.001,.35,.045);s.connect(f).connect(g).connect(master);},
+  metal(t){const f=ctx.createBiquadFilter(),g=ctx.createGain();f.type="bandpass";f.frequency.value=2600;f.Q.value=3;env(g,t,.001,.5,.18);f.connect(g).connect(master);
+           [540,807,1213].forEach(fr=>{const o=ctx.createOscillator();o.type="square";o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+.22);});}
+};
+const voces=new Map();
+function bassOn(m,t){ // sinte de bajo: sierra -> filtro paso bajo con envolvente
+  t=t??ctx.currentTime;
+  const o=ctx.createOscillator(),o2=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+  const fr=440*Math.pow(2,(m-69)/12);
+  o.type="sawtooth";o.frequency.value=fr;o2.type="square";o2.frequency.value=fr/2;
+  f.type="lowpass";f.Q.value=6;f.frequency.setValueAtTime(2400,t);f.frequency.exponentialRampToValueAtTime(320,t+.18);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32,t+.005);
+  const mix=ctx.createGain();mix.gain.value=.5;o2.connect(mix);
+  o.connect(f);mix.connect(f);f.connect(g).connect(master);o.start(t);o2.start(t);
+  return {o,o2,g};
+}
+function bassOff(v,t){t=t??ctx.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(Math.max(v.g.gain.value,.0001),t);v.g.gain.exponentialRampToValueAtTime(.0001,t+.08);v.o.stop(t+.1);v.o2.stop(t+.1);}
+
+/* ---------- Secuenciador ---------- */
+const ROWS=[{id:"kick",n:"Bombo",k:"1"},{id:"snare",n:"Caja",k:"2"},{id:"hat",n:"Charles",k:"3"},{id:"metal",n:"Metal",k:"4"}];
+const idx=a=>{const r=Array(16).fill(0);a.forEach(i=>r[i]=1);return r};
+const PRESETS={
+  motor:{bpm:118,kick:idx([0,4,8,12]),snare:idx([4,12]),hat:idx([0,2,4,6,8,10,12,14]),metal:idx([])},
+  robot:{bpm:110,kick:idx([0,6,8]),snare:idx([4,12]),hat:idx([...Array(16).keys()]),metal:idx([14])},
+  taller:{bpm:124,kick:idx([0,3,8,11]),snare:idx([4,13]),hat:idx([2,6,10,14]),metal:idx([7,15])},
+  vacio:{kick:idx([]),snare:idx([]),hat:idx([]),metal:idx([])}
+};
+let pat=store.get("mo-pat",null)||JSON.parse(JSON.stringify(PRESETS.motor));
+let bpm=pat.bpm||118;
+
+const seqEl=$("#seq");
+ROWS.forEach(r=>{
+  const l=document.createElement("div");l.className="rl";l.innerHTML=`${r.n} <kbd>${r.k}</kbd>`;seqEl.appendChild(l);
+  for(let i=0;i<16;i++){const b=document.createElement("button");b.type="button";b.className="pad";b.dataset.r=r.id;b.dataset.i=i;
+    b.setAttribute("aria-label",`${r.n}, casilla ${i+1}`);
+    b.onclick=()=>{pat[r.id][i]^=1;paint();store.set("mo-pat",pat);if(pat[r.id][i]){audio();DRUMS[r.id](ctx.currentTime);}};seqEl.appendChild(b);}
+});
+function paint(){$$(".pad").forEach(b=>{const on=pat[b.dataset.r][+b.dataset.i];b.classList.toggle("on",!!on);b.setAttribute("aria-pressed",!!on);});}
+$$("[data-preset]").forEach(b=>b.onclick=()=>{const p=PRESETS[b.dataset.preset];pat=JSON.parse(JSON.stringify(p));if(p.bpm)setBpm(p.bpm);paint();store.set("mo-pat",pat);});
+paint();
+
+/* Rejilla didáctica */
+const rej=$("#rejilla");
+const ROWS_R=[["Cuenta",null],["Negras",i=>i%4===0],["Corcheas",i=>i%2===0],["Semicorcheas",()=>true]];
+const CUENTA=["1","e","y","a","2","e","y","a","3","e","y","a","4","e","y","a"];
+ROWS_R.forEach(([n,f],ri)=>{const l=document.createElement("div");l.className="rl";l.textContent=n;rej.appendChild(l);
+  for(let i=0;i<16;i++){const c=document.createElement("div");c.className="cell"+(i%4===0?" g":"")+(f&&f(i)?" lit":"");if(!f){c.textContent=CUENTA[i];c.classList.add("cnt")}c.dataset.i=i;rej.appendChild(c);}
+});
+
+/* Tempo */
+function setBpm(v){bpm=+v;$$(".js-bpm").forEach(i=>i.value=bpm);$$(".js-bpmv").forEach(s=>s.textContent=bpm);pat.bpm=bpm;store.set("mo-pat",pat);}
+$$(".js-bpm").forEach(i=>i.oninput=()=>setBpm(i.value));
+setBpm(bpm);
+
+/* Reloj: programa con antelación (lookahead) para que el tiempo sea exacto */
+let playing=false,step=0,nextT=0,t0=0,timer=null;const cola=[];
+const stepDur=()=>60/bpm/4;
+function schedule(){
+  while(nextT<ctx.currentTime+.12){
+    ROWS.forEach(r=>{if(pat[r.id][step])DRUMS[r.id](nextT)});
+    const modo=$("#bajoAuto").value;
+    if(guia){ if($("#ejemplo2").checked&&step%2===0){const v=bassOn(targetNote(step),nextT);bassOff(v,nextT+stepDur()*1.6);} }
+    else if(modo!=="off"&&step%2===0){const m=(modo==="oct"&&step%4===2)?baseOct+12:baseOct;const v=bassOn(m,nextT);bassOff(v,nextT+stepDur()*1.4);}
+    cola.push({step,t:nextT});
+    nextT+=stepDur();step=(step+1)%16;
+  }
+}
+function play(){audio();if(playing){stop();return;}testPara();
+  playing=true;step=0;nextT=ctx.currentTime+.06;t0=nextT;schedule();timer=setInterval(schedule,25);
+  $$(".js-play").forEach(b=>b.textContent="■ Stop");requestAnimationFrame(draw);}
+function stop(){playing=false;clearInterval(timer);cola.length=0;
+  $$(".js-play").forEach((b,i)=>b.textContent=i===0?"▶ Escuchar el pulso":"▶ Play");
+  $$(".pad.now,.cell.now").forEach(e=>e.classList.remove("now"));$$(".beat").forEach(e=>e.classList.remove("on"));clearTargets();
+  if(guia){guia=null;hlStaff($("#st-pieza"),-1);}$("#piezaPlay").textContent="▶ Tocar con la caja de ritmos";}
+$$(".js-play").forEach(b=>b.onclick=play);
+
+let curStep=-1;
+function draw(){
+  if(!playing)return;
+  // Las luces esperan el retraso Bluetooth para ir a la par con lo que oyes
+  while(cola.length&&cola[0].t+btSeg()<=ctx.currentTime){curStep=cola.shift().step;onStep(curStep);}
+  requestAnimationFrame(draw);
+}
+function onStep(s){
+  $$(".pad.now").forEach(e=>e.classList.remove("now"));$$(`.pad[data-i="${s}"]`).forEach(e=>e.classList.add("now"));
+  $$(".cell.now").forEach(e=>e.classList.remove("now"));$$(`#rejilla .cell[data-i="${s}"]`).forEach(e=>e.classList.add("now"));
+  $$(".beat").forEach(e=>e.classList.toggle("on",s%4===0&&+e.dataset.b===s/4));
+  if(s%4===1)$$(".beat").forEach(e=>e.classList.remove("on"));
+  // Sigue la luz: la tecla objetivo se enciende en cada corchea
+  if(($("#sigue").checked||guia)&&s%2===0){clearTargets();markTarget(targetNote(s));}
+  if(guia&&s%2===0) hlStaff($("#st-pieza"),(s/2)%guia.length);
+}
+
+/* ---------- Teclado dibujado (SVG) ---------- */
+const WHITE=[0,2,4,5,7,9,11];
+function drawKeyboard(el,{from,octaves,lit=[],labels=null,id}){
+  const ww=40,wh=150,bw=24,bh=92,nW=octaves*7+1;
+  let s=`<svg viewBox="0 0 ${nW*ww+2} ${wh+34}" role="img" aria-label="Teclado de ${octaves} octavas">`;
+  let x=1,blacks="";
+  for(let m=from;m<=from+octaves*12;m++){
+    const pc=m%12;
+    if(WHITE.includes(pc)){
+      const l=lit.includes(m);
+      s+=`<rect class="kw${l?" key-lit":""}" data-m="${m}" x="${x}" y="22" width="${ww}" height="${wh}" rx="2"/>`;
+      s+=`<text x="${x+ww/2}" y="14" text-anchor="middle" font-size="11" class="t-w">${pc===0?noteName(m):NAMES[pc]}</text>`;
+      if(labels&&labels[m])s+=`<text x="${x+ww/2}" y="${wh+12}" text-anchor="middle" font-size="14" font-weight="600" class="${l?"t-lit":"t-w"}">${labels[m]}</text>`;
+      x+=ww;
+    }else{
+      const bx=x-bw/2,l=lit.includes(m);
+      blacks+=`<rect class="kbk${l?" key-lit":""}" data-m="${m}" x="${bx}" y="22" width="${bw}" height="${bh}" rx="2"/>`;
+      if(labels&&labels[m])blacks+=`<text x="${bx+bw/2}" y="${22+bh-10}" text-anchor="middle" font-size="12" font-weight="600" class="t-b">${labels[m]}</text>`;
+    }
+  }
+  el.innerHTML=s+blacks+"</svg>";
+}
+drawKeyboard($("#kb-mapa"),{from:36,octaves:2,lit:[36,48,60]});
+
+/* ---------- Teclado del ordenador ---------- */
+// e.code no depende del idioma del teclado: KeyA es la A también en un teclado español.
+const MAP={KeyA:0,KeyW:1,KeyS:2,KeyE:3,KeyD:4,KeyF:5,KeyT:6,KeyG:7,KeyY:8,KeyH:9,KeyU:10,KeyJ:11,KeyK:12,KeyO:13,KeyL:14,KeyP:15,Semicolon:16};
+const LETRA={KeyA:"A",KeyW:"W",KeyS:"S",KeyE:"E",KeyD:"D",KeyF:"F",KeyT:"T",KeyG:"G",KeyY:"Y",KeyH:"H",KeyU:"U",KeyJ:"J",KeyK:"K",KeyO:"O",KeyL:"L",KeyP:"P",Semicolon:"Ñ"};
+let baseOct=48; // C2 en Ableton: un Do grave que aún se oye en un portátil
+// En pantallas estrechas (móvil) se dibuja 1 octava con teclas más grandes
+const estrecho=matchMedia("(max-width:600px)"),tactil=matchMedia("(pointer:coarse)");
+function renderPlayKb(){
+  const labels={};Object.entries(MAP).forEach(([c,o])=>labels[baseOct+o]=LETRA[c]);
+  // Todos los teclados tocables (.kb-host) comparten octava, sonido y teclas del ordenador
+  $$(".kb-host").forEach(el=>drawKeyboard(el,{from:baseOct,octaves:estrecho.matches?1:2,labels:tactil.matches?null:labels}));
+  $$(".kb-host rect").forEach(r=>{
+    r.style.cursor="pointer";
+    r.addEventListener("pointerdown",e=>{e.preventDefault();noteDown("ptr"+r.dataset.m,+r.dataset.m);});
+    ["pointerup","pointerleave","pointercancel"].forEach(ev=>r.addEventListener(ev,()=>noteUp("ptr"+r.dataset.m)));
+  });
+  $$(".js-oct").forEach(e=>e.textContent=noteName(baseOct));
+}
+renderPlayKb();
+estrecho.addEventListener("change",renderPlayKb);
+function cambiaOct(d){const n=baseOct+d;if(n<24||n>72)return;baseOct=n;renderPlayKb();}
+$("#octDown").onclick=()=>cambiaOct(-12);$("#octUp").onclick=()=>cambiaOct(12);
+const keyRect=m=>({classList:{add:c=>$$(`.kb-host rect[data-m="${m}"]`).forEach(r=>r.classList.add(c)),remove:c=>$$(`.kb-host rect[data-m="${m}"]`).forEach(r=>r.classList.remove(c))}});
+function noteDown(id,m){
+  if(voces.has(id))return;audio();
+  voces.set(id,{v:bassOn(m),m});keyRect(m)?.classList.add("key-down");
+  evaluar(m);lectorCheck(m);dictadoCheck(m);testCheck(m);
+}
+function noteUp(id){const x=voces.get(id);if(!x)return;bassOff(x.v);keyRect(x.m)?.classList.remove("key-down");voces.delete(id);}
+
+/* Pads de batería en pantalla */
+const dk=$("#drumkeys");
+ROWS.forEach(r=>{const b=document.createElement("button");b.type="button";b.innerHTML=`${r.n}<br><kbd>${r.k}</kbd>`;b.id="dk-"+r.id;
+  b.onpointerdown=e=>{e.preventDefault();hitDrum(r.id)};dk.appendChild(b);});
+function hitDrum(id){audio();DRUMS[id](ctx.currentTime);const b=$("#dk-"+id);b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),110);}
+
+/* ---------- Novation por MIDI (Web MIDI) ----------
+   El navegador recibe los mensajes del teclado: "nota pulsada" (status 0x9n) y "nota soltada" (0x8n).
+   n es el canal: el canal 10 (n=9) es el de los pads en modo Drum. */
+const PAD_A_BATERIA={36:"kick",38:"snare",40:"snare",42:"hat",44:"hat",46:"hat"}; // C1 bombo, D1 caja, F#1 charles
+function onMidi(ev){
+  const [st,nota,vel]=ev.data, tipo=st&0xf0, canal=st&0x0f;
+  if(tipo===0x90&&vel>0){
+    if(canal===9){hitDrum(PAD_A_BATERIA[nota]||"metal");}
+    else noteDown("midi"+nota,nota);
+  }else if(tipo===0x80||(tipo===0x90&&vel===0)){ if(canal!==9) noteUp("midi"+nota); }
+}
+function avisoMidi(html,ok){$("#midiEstado").innerHTML=html;$("#midiLuz").classList.toggle("on",!!ok);}
+const limpia=n=>String(n).replace(/[<>&]/g,"");
+// ¿Estamos dentro de otra página (claude.ai, vista previa de Drive)? Ahí el navegador bloquea el MIDI sin preguntar.
+const enMarco=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+let midiAcc=null;
+function midiConecta(){
+  const usadas=[],ignoradas=[];
+  midiAcc.inputs.forEach(inp=>{
+    // El Launchkey abre dos puertos: el de las teclas y el "DAW" (en Windows a veces se llama "MIDIIN2 (...)").
+    if(/DAW|MIDIIN2/i.test(inp.name)){inp.onmidimessage=null;ignoradas.push(inp.name);return;}
+    inp.onmidimessage=e=>{onMidi(e);const l=$("#midiLuz");l.classList.add("hit");setTimeout(()=>l.classList.remove("hit"),90);
+      $("#midiUlt").textContent="Última señal recibida: "+Array.from(e.data).join(" ");};
+    usadas.push(inp.name);
+  });
+  if(usadas.length)avisoMidi(`<span class="ok">Conectado:</span> ${usadas.map(limpia).join(", ")}. Toca una tecla: la luz parpadea y suena aquí. Si la luz parpadea pero no suena, haz clic una vez en cualquier parte de la página.`,true);
+  else avisoMidi(`<span class="mal">El navegador tiene permiso, pero no ve ningún teclado.</span>${ignoradas.length?" (Solo veo: "+ignoradas.map(limpia).join(", ")+".)":""}
+    <ol><li>Cierra Ableton del todo: en Windows solo un programa puede usar el teclado a la vez.</li><li>Desenchufa y vuelve a enchufar el cable USB (mejor directo al portátil, sin hub).</li><li>Espera 5 segundos: se conecta solo, sin recargar.</li></ol>`);
+}
+async function midiPermiso(){try{return (await navigator.permissions.query({name:"midi"})).state}catch(e){return "?"}}
+$("#midiBtn").onclick=async()=>{
+  audio();
+  if(!navigator.requestMIDIAccess){avisoMidi(`<span class="mal">Este navegador no tiene MIDI.</span> Abre el archivo con <b>Google Chrome</b> o <b>Microsoft Edge</b> en el ordenador (Firefox, Safari y el móvil no sirven).`);return;}
+  if(enMarco){avisoMidi(`<span class="mal">Aquí dentro el MIDI está bloqueado y el navegador ni siquiera lo pregunta.</span> Estás viendo el cuaderno dentro de otra página (claude.ai o la vista previa de Drive).
+    <ol><li>En tu Drive, clic derecho en «COMANDANTE MONTE OSCURA.html» → Descargar.</li><li>En la carpeta Descargas, clic derecho en el archivo → Abrir con → Google Chrome (o Edge).</li><li>Pulsa otra vez «Conectar Launchkey» y acepta el aviso de permiso.</li></ol>`);return;}
+  const antes=await midiPermiso();
+  if(antes==="denied"){avisoMidi(`<span class="mal">El permiso de MIDI está bloqueado para este archivo</span>, por eso no pregunta.
+    <ol><li>Pulsa el icono que hay a la izquierda de la dirección (arriba, junto a «Archivo» o el candado).</li><li>Busca «Dispositivos MIDI» (o «Control total de dispositivos MIDI») y ponlo en <b>Permitir</b>.</li><li>Recarga la página (F5) y pulsa otra vez «Conectar Launchkey».</li></ol>
+    Si no aparece ahí: escribe <b>chrome://settings/content/midiDevices</b> en la barra (en Edge: <b>edge://settings/content/midiDevices</b>), quita este archivo de «No permitido» y elige «Los sitios pueden pedir permiso».`);return;}
+  avisoMidi("Pidiendo permiso al navegador… si sale un aviso arriba a la izquierda, pulsa <b>Permitir</b>.");
+  try{
+    midiAcc=await navigator.requestMIDIAccess({sysex:false});
+    midiConecta();midiAcc.onstatechange=midiConecta;
+  }catch(e){
+    avisoMidi(`<span class="mal">El navegador ha dicho que no (${limpia(e.name||"error")}).</span> Si cerraste el aviso o pulsaste «Bloquear», ve a <b>chrome://settings/content/midiDevices</b> (en Edge <b>edge://settings/content/midiDevices</b>), quita el bloqueo, recarga con F5 y vuelve a pulsar el botón.`);
+  }
+};
+// Si ya diste permiso otra vez, se conecta solo al abrir
+if(navigator.requestMIDIAccess&&!enMarco)midiPermiso().then(st=>{if(st==="granted")$("#midiBtn").click();});
+if(enMarco)$("#midiEstado").textContent="El Launchkey solo se conecta con el archivo descargado y abierto en Chrome o Edge. Pulsa el botón para ver cómo.";
+
+const enCampo=e=>/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=="checkbox"&&e.target.type!=="range";
+document.addEventListener("keydown",e=>{
+  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||enCampo(e))return;
+  if(e.code in MAP){e.preventDefault();noteDown(e.code,baseOct+MAP[e.code]);}
+  else if(e.code==="KeyZ"){cambiaOct(-12);}
+  else if(e.code==="KeyX"){cambiaOct(12);}
+  else if(/^Digit[1-4]$/.test(e.code)){e.preventDefault();hitDrum(ROWS[+e.code.slice(5)-1].id);}
+});
+document.addEventListener("keyup",e=>{if(e.code in MAP)noteUp(e.code);});
+window.addEventListener("blur",()=>[...voces.keys()].forEach(noteUp));
+
+/* ---------- Sigue la luz: ¿llegas a tiempo? ---------- */
+let racha=0,mejor=store.get("mo-mejor",0);$("#mejor").textContent=mejor;
+function targetNote(s){if(guia)return guiaBase+guia[(s/2)%guia.length];return ($("#bajoAuto").value==="oct"&&s%4===2)?baseOct+12:baseOct;}
+function clearTargets(){$$(".kb-host .key-target").forEach(r=>r.classList.remove("key-target"));}
+function markTarget(m){keyRect(m)?.classList.add("key-target");}
+function evaluar(m){
+  if(!playing||!(guia||$("#sigue").checked))return;
+  // Con Bluetooth oyes el pulso tarde y por eso pulsas tarde: restamos ese retraso
+  const lat=btSeg()>0?btSeg():(ctx.outputLatency||ctx.baseLatency||0);
+  const corchea=stepDur()*2;
+  const pos=(ctx.currentTime-lat-t0)/corchea, n=Math.round(pos);
+  const ms=Math.round((pos-n)*corchea*1000);
+  // Escribe el resultado en el panel de la Clase 1 y en el de la Clase 2 a la vez
+  const dos=(a,b)=>{const L=[$(a),...$$(b)];return{set textContent(v){L.forEach(e=>e.textContent=v)},set className(v){L.forEach(e=>e.className=v+(e.id?"":" "+b.slice(1)))}};};
+  const fb=dos("#fb",".js-fb"),info=dos("#fbms",".js-fbms");
+  const esperado=targetNote((n*2)%16);
+  if(m%12!==esperado%12){fb.textContent="Otra nota";fb.className="fb-main wrong";info.textContent=`Has tocado ${NOMBRE_ES[m%12]}. Toca ${NOMBRE_ES[esperado%12]} (${noteName(esperado)}).`;racha=0;}
+  else if(Math.abs(ms)<=55){fb.textContent="A tiempo";fb.className="fb-main ok";info.textContent=`${ms>=0?"+":""}${ms} ms`;racha++;}
+  else{fb.textContent=ms<0?"Pronto":"Tarde";fb.className="fb-main "+(ms<0?"early":"late");info.textContent=`${ms>=0?"+":""}${ms} ms. ${ms<0?"Espera un poco más al golpe.":"Anticípate un pelo."}`;racha=0;}
+  $("#racha").textContent=racha;$$(".js-racha").forEach(e=>e.textContent=racha);
+  if(racha>mejor){mejor=racha;store.set("mo-mejor",mejor);$("#mejor").textContent=mejor;}
+}
+
+/* ---------- Compensación Bluetooth ---------- */
+function btSeg(){return btMs/1000;}
+var btMs=+store.get("mo-bt",0)||0;
+function pintaBt(){$("#btMs").value=btMs;$("#btVal").textContent=btMs+" ms";}
+$("#btMs").oninput=e=>{btMs=+e.target.value;store.set("mo-bt",btMs);pintaBt();};
+pintaBt();
+let calTimer=null,calNext=0;const calCola=[];
+function calClick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=1500;env(g,t,.001,.6,.04);o.connect(g).connect(master);o.start(t);o.stop(t+.06);}
+function calSched(){while(calNext<ctx.currentTime+.15){calClick(calNext);calCola.push(calNext);calNext+=1;}}
+function calDraw(){
+  if(!calTimer)return;
+  const ahora=ctx.currentTime;
+  while(calCola.length&&calCola[0]+btSeg()<=ahora){const f=$("#calFlash");f.classList.add("on");setTimeout(()=>f.classList.remove("on"),120);calCola.shift();}
+  requestAnimationFrame(calDraw);
+}
+function calStop(){clearInterval(calTimer);calTimer=null;calCola.length=0;$("#calGo").textContent="Empezar";}
+$("#btCal").onclick=()=>{const p=$("#calPanel");p.hidden=!p.hidden;if(p.hidden)calStop();};
+$("#calGo").onclick=()=>{audio();if(calTimer){calStop();return;}if(playing)stop();
+  calNext=ctx.currentTime+.1;calSched();calTimer=setInterval(calSched,40);$("#calGo").textContent="Parar";requestAnimationFrame(calDraw);};
+$("#calFin").onclick=()=>{calStop();$("#calPanel").hidden=true;};
+
+/* ---------- Guía de Drift ----------
+   Cada sonido es una lista de zonas; cada control tiene: nombre, valor y posición de la rueda (0 a 1).
+   "c:1" marca los que cambian respecto al preset por defecto de Drift. */
+const DRIFT={
+ kraftwerk:{nota:"Notas cortas y separadas, saltando de octava. Sin reverb.",
+  osc:[["Osc 1","Saw",null,1],["Oct","0",.5],["Shape","0.00",0],["Osc 2","Sine",null],["Oct","-1",.33,1],["Detune","0.00",0]],
+  mix:[["Osc 1","0 dB",1,1],["Osc 2","-12 dB",.55,1],["Noise","-inf dB",0]],
+  filt:[["Freq","400 Hz",.43,1],["Type","II",null,1],["Res","0.20",.2,1],["HP","10 Hz",0],["Mod 1","Env 2 · 60 %",.6,1],["Mod 2","Press · 0 %",0]],
+  e1:[1,600,100,50],e2:[1,180,0,50],e1c:1,e2c:1,
+  lfo:[["Rate","—",0],["Amount","0 %",0]],
+  glob:[["Mode","Mono",null,1],["Glide","0 ms",0],["Drift","5 %",.05],["Volume","-6 dB",.7]],
+  synth:{o1:"sawtooth",o2:"sine",o2oct:-1,o2g:.25,det:0,cut:400,res:4,env:2400,envD:.18,ampD:.6,ampS:1,ampR:.05,lfo:0,lfoA:0,pat:"oct"}},
+ daf:{nota:"Semicorcheas sin parar. Después, pon Saturator en la pista y mueve Freq con un encoder mientras suena.",
+  osc:[["Osc 1","Saw",null,1],["Oct","0",.5],["Shape","0.00",0],["Osc 2","Saw",null,1],["Oct","0",.5,1],["Detune","0.08",.08,1]],
+  mix:[["Osc 1","0 dB",1,1],["Osc 2","-6 dB",.75,1],["Noise","-inf dB",0]],
+  filt:[["Freq","300 Hz",.39,1],["Type","II",null,1],["Res","0.45",.45,1],["HP","10 Hz",0],["Mod 1","Env 2 · 70 %",.7,1],["Mod 2","Press · 0 %",0]],
+  e1:[1,300,100,30],e2:[1,120,0,30],e1c:1,e2c:1,
+  lfo:[["Rate","—",0],["Amount","0 %",0]],
+  glob:[["Mode","Mono",null,1],["Glide","0 ms",0],["Drift","5 %",.05],["Volume","-6 dB",.7]],
+  synth:{o1:"sawtooth",o2:"sawtooth",o2oct:0,o2g:.5,det:8,cut:300,res:9,env:2600,envD:.12,ampD:.3,ampS:1,ampR:.03,lfo:0,lfoA:0,pat:"daf"}},
+ schnitzler:{nota:"Una secuencia corta que gira sola. El LFO abre y cierra el filtro muy despacio: no toques nada, escucha cómo cambia.",
+  osc:[["Osc 1","Rectangle",null,1],["Oct","0",.5],["Shape","0.30",.3,1],["Osc 2","Sine",null],["Oct","0",.5],["Detune","0.00",0]],
+  mix:[["Osc 1","0 dB",1,1],["Osc 2","-inf dB",0,1],["Noise","-inf dB",0]],
+  filt:[["Freq","800 Hz",.53,1],["Type","I",null],["Res","0.50",.5,1],["HP","10 Hz",0],["Mod 1","Env 2 · 30 %",.3,1],["Mod 2","LFO · 50 %",.5,1]],
+  e1:[1,400,60,200],e2:[1,250,0,200],e1c:1,e2c:1,
+  lfo:[["Wave","Sine",null,1],["Rate","0.10 Hz",.1,1],["Amount","100 %",1]],
+  glob:[["Mode","Mono",null,1],["Glide","0 ms",0],["Drift","10 %",.1,1],["Volume","-6 dB",.7]],
+  synth:{o1:"square",o2:null,o2oct:0,o2g:0,det:0,cut:800,res:10,env:900,envD:.25,ampD:.4,ampS:.6,ampR:.2,lfo:.1,lfoA:.8,pat:"seq"}},
+ juguete:{nota:"Una melodía sencilla con sonido de casio viejo. Después, añade Redux a la pista para ensuciarlo.",
+  osc:[["Osc 1","Rectangle",null,1],["Oct","0",.5],["Shape","0.00",0],["Osc 2","Rectangle",null,1],["Oct","0",.5,1],["Detune","0.15",.15,1]],
+  mix:[["Osc 1","0 dB",1,1],["Osc 2","-6 dB",.75,1],["Noise","-inf dB",0]],
+  filt:[["Freq","6 kHz",.85,1],["Type","I",null],["Res","0.00",0],["HP","10 Hz",0],["Mod 1","Env 2 · 0 %",0,1],["Mod 2","Press · 0 %",0]],
+  e1:[1,250,0,100],e2:[1,600,70,600],e1c:1,e2c:0,
+  lfo:[["Rate","—",0],["Amount","0 %",0]],
+  glob:[["Mode","Poly",null],["Glide","40 ms",.2,1],["Drift","15 %",.15,1],["Volume","-6 dB",.7]],
+  synth:{o1:"square",o2:"square",o2oct:0,o2g:.5,det:15,cut:6000,res:.5,env:0,envD:.1,ampD:.25,ampS:0,ampR:.1,lfo:0,lfoA:0,pat:"mel"}},
+ lectura:{nota:"Clase 2: un sonido limpio para leer y sacar notas de oído. Cada nota se distingue perfectamente.",
+  osc:[["Osc 1","Triangle",null,1],["Oct","0",.5],["Shape","0.00",0],["Osc 2","Sine",null],["Oct","0",.5],["Detune","0.00",0]],
+  mix:[["Osc 1","0 dB",1,1],["Osc 2","-inf dB",0,1],["Noise","-inf dB",0]],
+  filt:[["Freq","18 kHz",1,1],["Type","I",null],["Res","0.00",0],["HP","10 Hz",0],["Mod 1","Env 2 · 0 %",0,1],["Mod 2","Press · 0 %",0]],
+  e1:[2,400,70,150],e2:[1,600,70,600],e1c:1,e2c:0,
+  lfo:[["Rate","—",0],["Amount","0 %",0]],
+  glob:[["Mode","Poly",null],["Glide","0 ms",0],["Drift","0 %",0,1],["Volume","-6 dB",.7]],
+  synth:{o1:"triangle",o2:null,o2oct:0,o2g:0,det:0,cut:12000,res:.5,env:0,envD:.1,ampD:.4,ampS:.7,ampR:.15,lfo:0,lfoA:0,pat:"cinco"}},
+ flauta:{nota:"Clase 2: notas largas y ligadas. El ataque lento y el vibrato del LFO hacen el «soplo». Prueba la secuencia «Cinco dedos» con este sonido.",
+  osc:[["Osc 1","Sine",null,1],["Oct","+1",.67,1],["Shape","0.00",0],["Osc 2","Triangle",null,1],["Oct","+1",.67,1],["Pitch Mod","LFO · 3 %",.03,1]],
+  mix:[["Osc 1","0 dB",1,1],["Osc 2","-15 dB",.45,1],["Noise","-24 dB",.3,1]],
+  filt:[["Freq","3 kHz",.75,1],["Type","I",null],["Res","0.10",.1,1],["HP","200 Hz",.3,1],["Mod 1","Env 2 · 0 %",0,1],["Mod 2","Press · 0 %",0]],
+  e1:[80,300,85,350],e2:[1,600,70,600],e1c:1,e2c:0,
+  lfo:[["Wave","Sine",null,1],["Rate","5.0 Hz",.5,1],["Amount","100 %",1]],
+  glob:[["Mode","Mono",null,1],["Glide","30 ms",.15,1],["Drift","8 %",.08,1],["Volume","-6 dB",.7]],
+  synth:{o1:"sine",o2:"triangle",o2oct:0,o2g:.18,det:0,cut:3000,res:1,env:0,envD:.1,ampD:.3,ampS:.85,ampR:.3,lfo:0,lfoA:0,pat:"cinco",oct:12,att:.08,noise:.06,vib:5,vibA:18,lento:1}}
+};
+const ZONAS=[
+ ["osc","Osciladores","Las dos fuentes de sonido. La forma de onda decide el color: sierra = áspero, cuadrada = hueco, senoidal = redondo y grave."],
+ ["mix","Osc Mix","El volumen de cada oscilador y del ruido. Es como la mesa de mezclas de Drift: igual que en tu X32."],
+ ["filt","Filtro","Quita agudos. Freq = hasta dónde deja pasar; Res = el pitido en ese punto. Freq Mod hace que algo (Env 2, el LFO) mueva el filtro solo."],
+ ["env","Envolventes","Env 1 controla el volumen de cada nota; Env 2 mueve el filtro. Attack = cuánto tarda en sonar, Decay = cuánto tarda en bajar, Sustain = nivel mientras mantienes, Release = la cola al soltar."],
+ ["lfo","LFO","Un movimiento automático y repetido. Lento y conectado al filtro, hace que el sonido «respire»."],
+ ["glob","Global","Mode Mono = una nota cada vez, como los bajos de los 70 y 80. Glide desliza de una nota a otra. Drift añade la inestabilidad de un sinte analógico."]
+];
+function knobSVG(f){
+  if(f==null)return "";
+  const a0=-135,a=a0+270*Math.max(0,Math.min(1,f)),R=17,cx=22,cy=22;
+  const pt=g=>[cx+R*Math.sin(g*Math.PI/180),cy-R*Math.cos(g*Math.PI/180)];
+  const [x0,y0]=pt(a0),[x1,y1]=pt(a),[xe,ye]=pt(135),large=(a-a0)>180?1:0;
+  return `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M${x0} ${y0} A${R} ${R} 0 1 1 ${xe} ${ye}" stroke="#3a3d43" stroke-width="4" fill="none"/>`+
+    (f>0?`<path d="M${x0} ${y0} A${R} ${R} 0 ${large} 1 ${x1} ${y1}" stroke="#2fd3e6" stroke-width="4" fill="none"/>`:"")+
+    `<line x1="${cx}" y1="${cy}" x2="${x1}" y2="${y1}" stroke="#e9eaec" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+}
+function ctrl([k,v,f,c]){
+  if(f==null) return `<div class="sel-box kn${c?" cambia":""}"><span class="kl">${k}</span><span class="kv">${v}</span></div>`;
+  return `<div class="kn${c?" cambia":""}">${knobSVG(f)}<span class="kl">${k}</span><span class="kv">${v}</span></div>`;
+}
+function adsrSVG(e,color){ // [A ms, D ms, S %, R ms] dibujado a escala aproximada
+  const W=280,H=70,sc=ms=>Math.min(90,8+Math.log10(1+ms)*26);
+  const a=sc(e[0]),d=sc(e[1]),r=sc(e[3]),s=H-8-(H-16)*e[2]/100,hold=W-12-a-d-r;
+  const x1=6+a,x2=x1+d,x3=x2+Math.max(20,hold),x4=Math.min(W-6,x3+r);
+  return `<svg class="adsr" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="6,${H-8} ${x1},8 ${x2},${s} ${x3},${s} ${x4},${H-8}" fill="none" stroke="${color}" stroke-width="2.5"/></svg>`;
+}
+function envTxt(n,e,c){return `<div class="knobs">${[["Attack",e[0]+" ms",Math.log10(1+e[0])/4],["Decay",e[1]+" ms",Math.log10(1+e[1])/4],["Sustain",e[2]+" %",e[2]/100],["Release",e[3]+" ms",Math.log10(1+e[3])/4]].map(x=>ctrl([n+" "+x[0],x[1],x[2],c])).join("")}</div>`;}
+let dsActual="kraftwerk";
+function pintaDrift(){
+  const p=DRIFT[dsActual];$("#driftNota").textContent=p.nota;
+  $("#driftZonas").innerHTML=ZONAS.map(([id,t,txt])=>{
+    let body;
+    if(id==="env") body=`${adsrSVG(p.e1,"#2fd3e6")}${envTxt("Env 1",p.e1,p.e1c)}${adsrSVG(p.e2,"#f5a524")}${envTxt("Env 2",p.e2,p.e2c)}`;
+    else body=`<div class="knobs">${p[id].map(ctrl).join("")}</div>`;
+    return `<div class="dz"><h4>${t}</h4>${body}<p>${txt}</p></div>`;
+  }).join("");
+  $$(".drift-sel button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ds===dsActual));
+}
+$$(".drift-sel button").forEach(b=>b.onclick=()=>{dsActual=b.dataset.ds;pintaDrift();if(driftSuena){paraDrift();oyeDrift();}});
+pintaDrift();
+
+/* Escúchalo: una aproximación del sonido con el sinte de la página */
+let driftSuena=null;
+const PATS={oct:[36,48,36,48,36,48,36,48],daf:[36,36,48,36,36,36,43,36,36,36,48,36,39,36,43,36],
+  seq:[36,39,43,48,46,43,39,43],mel:[60,64,67,64,65,62,67,60],cinco:[60,62,64,65,67,65,64,62]};
+function notaDrift(s,m,t,dur){
+  const fr=440*Math.pow(2,(m+(s.oct||0)-69)/12),f=ctx.createBiquadFilter(),g=ctx.createGain(),out=ctx.createGain();
+  f.type="lowpass";f.Q.value=s.res;f.frequency.setValueAtTime(s.cut+s.env,t);f.frequency.exponentialRampToValueAtTime(Math.max(60,s.cut),t+s.envD);
+  const o=ctx.createOscillator();o.type=s.o1;o.frequency.value=fr;o.connect(f);
+  let o2=null;if(s.o2){o2=ctx.createOscillator();o2.type=s.o2;o2.frequency.value=fr*Math.pow(2,s.o2oct);o2.detune.value=s.det;const g2=ctx.createGain();g2.gain.value=s.o2g;o2.connect(g2).connect(f);}
+  if(s.lfo){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=s.lfo*8;lg.gain.value=s.cut*s.lfoA;l.connect(lg).connect(f.frequency);l.start(t);l.stop(t+dur+s.ampR+.05);}
+  if(s.vib){const v=ctx.createOscillator(),vg=ctx.createGain();v.frequency.value=s.vib;vg.gain.value=s.vibA;v.connect(vg).connect(o.detune);v.start(t);v.stop(t+dur+s.ampR+.05);}
+  if(s.noise){const n=noise(t,dur+s.ampR),ng=ctx.createGain();ng.gain.value=s.noise;n.connect(ng).connect(f);}
+  const at=s.att||.004;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+at);
+  g.gain.exponentialRampToValueAtTime(Math.max(.0001,.3*s.ampS),t+at+s.ampD);
+  g.gain.setValueAtTime(Math.max(.0001,.3*s.ampS),t+dur);g.gain.exponentialRampToValueAtTime(.0001,t+dur+s.ampR);
+  f.connect(g).connect(out);out.connect(master);
+  [o,o2].forEach(x=>{if(x){x.start(t);x.stop(t+dur+s.ampR+.05);}});
+}
+function oyeDrift(){
+  audio();const s=DRIFT[dsActual].synth,pat=PATS[s.pat],paso=(s.pat==="daf"||s.pat==="seq")?60/bpm/4:60/bpm/2*(s.lento?2:1);
+  let i=0,next=ctx.currentTime+.05;
+  const tick=()=>{while(next<ctx.currentTime+.15){notaDrift(s,pat[i%pat.length],next,paso*(s.lento?.95:.8));next+=paso;i++;}};
+  tick();driftSuena=setInterval(tick,30);$("#driftOir").textContent="■ Parar";
+}
+function paraDrift(){clearInterval(driftSuena);driftSuena=null;$("#driftOir").textContent="▶ Escúchalo";}
+$("#driftOir").onclick=()=>driftSuena?paraDrift():oyeDrift();
+
+const BLOQUES=[["Tu estudio", "Ableton y el Launchkey: grabar, el clip y el piano roll.", 1], ["Ritmo I", "Pulso, compás, negras, corcheas y semicorcheas.", 1], ["Teclado y lectura", "Pentagrama, claves de sol y fa, sostenidos y bemoles, digitación. Con Kraftwerk y Schnitzler.", 1], ["Ritmo II", "Silencios, puntillo, ligadura, síncopa, tresillos, 3/4 y 6/8. Con DAF.", 0], ["Intervalos", "Distancia entre notas y cómo reconocerla de oído.", 0], ["Escalas y tonalidad", "Escala mayor, las tres menores, armaduras y círculo de quintas.", 0], ["Modos oscuros", "Frigio, dórico y el resto de modos, pentatónicas.", 0], ["Acordes", "Tríadas, inversiones, séptimas y suspendidos.", 0], ["Armonía", "Grados, tónica y dominante, cadencias, progresiones de synthpop.", 0], ["Melodía y contrapunto", "Motivos y líneas que encajan, como las secuencias de Kraftwerk.", 0], ["Diseño de sonido", "Síntesis en Ableton Suite: Schnitzler, Der Plan, Felix Kubin, Macromassa.", 0], ["Forma y análisis", "Desmontar temas de tus grupos para ver cómo están hechos.", 0], ["Componer", "El primer tema de Monte Oscura.", 0]];
+/* Temario: todos los bloques se abren siempre, sin condiciones */
+$$(".bloque").forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.b,[n,d,listo]=BLOQUES[i],info=$("#bloqueInfo");
+  $$(".bloque").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  if(listo){info.hidden=true;$(i===2?"#clase2":"#clase1").scrollIntoView({behavior:"smooth"});return;}
+  info.hidden=false;
+  info.innerHTML=`<span class="label">Bloque ${i} · en preparación</span><h3>${n}</h3><p>${d}</p><p class="nofocus">Este bloque todavía no tiene clase escrita. Pídemela en el chat y la preparo: puedes empezar por el bloque que quieras.</p>`;
+});
+
+/* ---------- Copiar prompts ---------- */
+$$(".js-copy").forEach(b=>b.onclick=()=>{
+  const el=document.getElementById(b.dataset.target),txt=el.textContent;
+  const ok=()=>{b.textContent="Copiado";setTimeout(()=>b.textContent="Copiar",1600)};
+  const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Seleccionado: pulsa Ctrl+C";};
+  try{navigator.clipboard.writeText(txt).then(ok,sel)}catch(e){sel()}
+});
+
+/* ---------- Checklist ---------- */
+const chk=store.get("mo-check1",{});
+$$("#check input").forEach(i=>{i.checked=!!chk[i.id];i.onchange=()=>{chk[i.id]=i.checked;store.set("mo-check1",chk);}});
+
+/* =================== CLASE 2 · TECLADO Y LECTURA =================== */
+const NOMBRE_ES=["Do","Do♯","Re","Re♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
+// Tono limpio (triangular) para leer y dictar: se oye bien la altura de cada nota
+function tono(m,t,dur){
+  const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=440*Math.pow(2,(m-69)/12);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.01);
+  g.gain.setValueAtTime(.4,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(master);o.start(t);o.stop(t+dur+.02);
+}
+// Ejecuta un dibujo cuando el sonido programado para "t" llega a tus oídos (incluye el retraso Bluetooth)
+function alOir(t,fn){setTimeout(fn,Math.max(0,(t+btSeg()-ctx.currentTime)*1000));}
+function tapKb(el,fn){el.querySelectorAll("rect").forEach(r=>{r.style.cursor="pointer";r.addEventListener("pointerdown",e=>{e.preventDefault();fn(+r.dataset.m);});});}
+function luzTecla(el,m,on){el.querySelector(`rect[data-m="${m}"]`)?.classList.toggle("key-lit",on);}
+
+/* ---- Pentagrama dibujado ----
+   Cada nota tiene un número "diatónico" (solo cuenta las blancas): Do=0, Re=1... y +7 por octava.
+   La línea de abajo de la clave de sol es Mi (MIDI 64); la de la clave de fa es Sol (MIDI 43).
+   Subir un escalón (de línea a espacio) son 5 unidades de dibujo. */
+const DIA=[0,0,1,1,2,3,3,4,4,5,5,6];
+const diaNum=m=>(Math.floor(m/12)-1)*7+DIA[m%12];
+const esNegra=m=>[1,3,6,8,10].includes(m%12);
+function drawStaff(el,{clef="sol",notes=[],dur="w",names=false,fingers=null,time=false,sp=40,click=false,marcas=null}){
+  const top=40,bot=80,ref=clef==="sol"?30:18,yd=d=>bot-(d-ref)*5;
+  const x0=time?84:62,W=x0+Math.max(1,notes.length)*sp+14,H=140;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pentagrama en clave de ${clef}">`;
+  for(let i=0;i<5;i++)s+=`<line class="ln" x1="2" x2="${W-2}" y1="${top+i*10}" y2="${top+i*10}"/>`;
+  s+=`<line class="ln" x1="${W-2}" x2="${W-2}" y1="${top}" y2="${bot}"/>`;
+  s+=clef==="sol"?`<text class="clef" x="6" y="${bot+11}" font-size="58">𝄞</text>`:`<text class="clef" x="7" y="${top+35}" font-size="38">𝄢</text>`;
+  if(time)s+=`<text class="compas" x="58" y="${top+19}">4</text><text class="compas" x="58" y="${bot-1}">4</text>`;
+  const pts=notes.map((m,i)=>({m,i,d:diaNum(m),x:x0+i*sp+sp/2,y:yd(diaNum(m))}));
+  // Dirección de la plica: hacia arriba si la nota está por debajo de la línea central
+  pts.forEach(p=>p.up=p.d<ref+4);
+  if(dur==="8")for(let i=0;i<pts.length;i+=2){const pr=pts.slice(i,i+2),up=pr.reduce((a,p)=>a+p.d,0)/pr.length<ref+4;
+    const by=up?Math.min(...pr.map(p=>p.y))-32:Math.max(...pr.map(p=>p.y))+32;pr.forEach(p=>{p.up=up;p.by=by;});}
+  let g="";
+  pts.forEach(p=>{
+    let n=`<g class="nota${marcas&&marcas[p.i]?" "+marcas[p.i]:""}" data-i="${p.i}" data-m="${p.m}">`;
+    for(let k=ref-2;k>=p.d;k-=2)n+=`<line class="ln" x1="${p.x-11}" x2="${p.x+11}" y1="${yd(k)}" y2="${yd(k)}"/>`;
+    for(let k=ref+10;k<=p.d;k+=2)n+=`<line class="ln" x1="${p.x-11}" x2="${p.x+11}" y1="${yd(k)}" y2="${yd(k)}"/>`;
+    if(esNegra(p.m))n+=`<text class="alt" x="${p.x-17}" y="${p.y+5}">♯</text>`;
+    n+=`<ellipse class="nh${dur==="w"?" hueca":""}" cx="${p.x}" cy="${p.y}" rx="6.4" ry="4.6" transform="rotate(-20 ${p.x} ${p.y})"/>`;
+    if(dur!=="w"){const sx=p.up?p.x+5.8:p.x-5.8,ey=dur==="8"?p.by:(p.up?p.y-34:p.y+34);n+=`<line class="st" x1="${sx}" x2="${sx}" y1="${p.y}" y2="${ey}"/>`;}
+    if(fingers)n+=`<text class="dedo" x="${p.x}" y="16" text-anchor="middle">${fingers[p.i]}</text>`;
+    if(names)n+=`<text class="nom" x="${p.x}" y="132" text-anchor="middle">${NOMBRE_ES[p.m%12]}</text>`;
+    if(click)n+=`<rect x="${p.x-sp/2}" y="0" width="${sp}" height="${H}" fill="transparent" style="cursor:pointer"/>`;
+    g+=n+"</g>";
+  });
+  if(dur==="8")for(let i=0;i<pts.length-1;i+=2){const a=pts[i],b=pts[i+1],xa=a.up?a.x+5.8:a.x-5.8,xb=b.up?b.x+5.8:b.x-5.8,h=a.up?0:-4.5;
+    g+=`<polygon class="bm" points="${xa},${a.by+h} ${xb},${a.by+h} ${xb},${a.by+h+4.5} ${xa},${a.by+h+4.5}"/>`;}
+  el.innerHTML=s+g+"</svg>";
+  if(click)el.querySelectorAll(".nota").forEach(n=>n.addEventListener("pointerdown",e=>{e.preventDefault();audio();const t=ctx.currentTime+.02;tono(+n.dataset.m,t,.6);
+    alOir(t,()=>{n.classList.add("hl");setTimeout(()=>n.classList.remove("hl"),500);});}));
+}
+function hlStaff(el,i){el.querySelectorAll(".nota").forEach(g=>g.classList.toggle("hl",+g.dataset.i===i));}
+drawStaff($("#st-sol"),{clef:"sol",notes:[60,64,65,67,69,71,72,74,76,77],names:true,sp:34,click:true});
+drawStaff($("#st-fa"),{clef:"fa",notes:[43,45,47,48,50,52,53,55,57,60],names:true,sp:34,click:true});
+
+/* ---- Lección 1: tono y semitono ---- */
+const kbTonos=$("#kb-tonos");
+drawKeyboard(kbTonos,{from:60,octaves:1});
+tapKb(kbTonos,m=>{audio();const t=ctx.currentTime+.02;tono(m,t,.45);alOir(t,()=>luzTecla(kbTonos,m,true));alOir(t+.45,()=>luzTecla(kbTonos,m,false));});
+$$("[data-tono]").forEach(b=>b.onclick=()=>{
+  audio();const [a,c]=b.dataset.tono.split(",").map(Number),t=ctx.currentTime+.05;
+  kbTonos.querySelectorAll(".key-lit").forEach(r=>r.classList.remove("key-lit"));
+  tono(a,t,.55);tono(c,t+.6,.55);tono(a,t+1.3,.9);tono(c,t+1.3,.9);
+  alOir(t,()=>luzTecla(kbTonos,a,true));alOir(t+.6,()=>luzTecla(kbTonos,c,true));
+  alOir(t+2.4,()=>{luzTecla(kbTonos,a,false);luzTecla(kbTonos,c,false);});
+});
+
+/* ---- Lección 2: sostenidos y bemoles ---- */
+const kbAlter=$("#kb-alter");
+const ENAR={1:"Do♯ = Re♭ · C# en Ableton",3:"Re♯ = Mi♭ · D#",6:"Fa♯ = Sol♭ · F#",8:"Sol♯ = La♭ · G#",10:"La♯ = Si♭ · A#"};
+const BLANCA={0:"Do · C",2:"Re · D",4:"Mi · E (a su derecha no hay negra)",5:"Fa · F (a su izquierda no hay negra)",7:"Sol · G",9:"La · A",11:"Si · B (a su derecha no hay negra)"};
+drawKeyboard(kbAlter,{from:60,octaves:1});
+tapKb(kbAlter,m=>{audio();const t=ctx.currentTime+.02;tono(m,t,.5);
+  alOir(t,()=>{kbAlter.querySelectorAll(".key-lit").forEach(r=>r.classList.remove("key-lit"));luzTecla(kbAlter,m,true);$("#alterNombre").textContent=ENAR[m%12]||BLANCA[m%12];});});
+
+/* ---- Lección 4: manos con números ---- */
+function manos(){
+  const dedos=[{n:1,dx:0,h:36,y:104},{n:2,dx:30,h:60,y:80},{n:3,dx:58,h:68,y:80},{n:4,dx:86,h:60,y:80},{n:5,dx:114,h:46,y:84}];
+  const mano=(x,izq,notas,tit)=>{let s=`<text class="nom" x="${x+75}" y="196" text-anchor="middle">${tit}</text><rect class="palma" x="${x+12}" y="100" width="128" height="76" rx="26"/>`;
+    dedos.forEach((d,i)=>{const dx=izq?140-d.dx-22+10:d.dx,fx=x+dx,top=d.y-d.h;const m=notas[d.n-1];
+      s+=`<g class="dedo-g" data-m="${m}" style="cursor:pointer"><rect class="palma" x="${fx}" y="${top}" width="24" height="${d.h+24}" rx="12"/>`+
+         `<circle cx="${fx+12}" cy="${top+13}" r="10.5"/><text x="${fx+12}" y="${top+18}" text-anchor="middle">${d.n}</text></g>`;});
+    return s;};
+  $("#manos").innerHTML=`<svg viewBox="0 0 380 204" role="img" aria-label="Manos con los dedos numerados del 1 al 5">${mano(10,true,[55,53,52,50,48],"Mano izquierda")}${mano(210,false,[60,62,64,65,67],"Mano derecha")}</svg>`;
+  $$("#manos .dedo-g").forEach(g=>g.addEventListener("pointerdown",e=>{e.preventDefault();audio();const m=+g.dataset.m,t=ctx.currentTime+.02,kb=m<60?$("#kb-mi"):$("#kb-md");tono(m,t,.45);
+    alOir(t,()=>{g.classList.add("on");luzTecla(kb,m,true);});alOir(t+.45,()=>{g.classList.remove("on");luzTecla(kb,m,false);});}));
+}
+manos();
+// En estos teclados las cifras de abajo son los dedos, no letras
+drawKeyboard($("#kb-mi"),{from:48,octaves:1,labels:{48:"5",50:"4",52:"3",53:"2",55:"1"}});
+drawKeyboard($("#kb-md"),{from:60,octaves:1,labels:{60:"1",62:"2",64:"3",65:"4",67:"5"}});
+["#kb-mi","#kb-md"].forEach(id=>tapKb($(id),m=>{audio();const t=ctx.currentTime+.02;tono(m,t,.45);alOir(t,()=>luzTecla($(id),m,true));alOir(t+.45,()=>luzTecla($(id),m,false));}));
+
+/* ---- Lector de notas ---- */
+let lClave="sol",lNota=null,lActivo=false,lOk=0,lRacha=0,lMejor=store.get("mo-lector",0);$("#lMejor").textContent=lMejor;
+const BLANCAS=r=>{const a=[];for(let m=r[0];m<=r[1];m++)if(!esNegra(m))a.push(m);return a;};
+const RANGO={sol:[60,79],fa:[36,60]};
+function lPinta(marca){drawStaff($("#st-lector"),{clef:lNota.c,notes:[lNota.m],names:$("#lNombres").checked,sp:70,marcas:marca?[marca]:null});}
+function lNueva(){
+  const c=lClave==="mix"?(Math.random()<.5?"sol":"fa"):lClave,op=BLANCAS(RANGO[c]).filter(m=>!lNota||m!==lNota.m);
+  lNota={c,m:op[Math.floor(Math.random()*op.length)]};lPinta();
+}
+function lectorCheck(m){
+  if(!lActivo)return;
+  if(m%12===lNota.m%12){lOk++;lRacha++;$("#lFb").textContent="Bien";$("#lFb").className="fb-main ok";
+    $("#lInfo").textContent=`Era ${NOMBRE_ES[lNota.m%12]} (${noteName(lNota.m)} en Ableton).`;
+    if(lRacha>lMejor){lMejor=lRacha;store.set("mo-lector",lMejor);$("#lMejor").textContent=lMejor;}
+    lPinta("ok");setTimeout(lNueva,450);}
+  else{lRacha=0;$("#lFb").textContent="No";$("#lFb").className="fb-main wrong";
+    $("#lInfo").textContent=`Has tocado ${NOMBRE_ES[m%12]}. Cuenta líneas y espacios desde una nota que conozcas.`;}
+  $("#lOk").textContent=lOk;$("#lRacha").textContent=lRacha;
+}
+$$("[data-lclave]").forEach(b=>b.onclick=()=>{lClave=b.dataset.lclave;$$("[data-lclave]").forEach(x=>x.setAttribute("aria-pressed",x===b));lNota=null;lNueva();});
+$("#lNombres").onchange=()=>lNota&&lPinta();
+$("#lGo").onclick=()=>{audio();lActivo=!lActivo;$("#lGo").textContent=lActivo?"Parar":"Empezar";
+  if(lActivo){lOk=0;lRacha=0;$("#lOk").textContent=0;$("#lRacha").textContent=0;lNueva();$("#lFb").textContent="—";$("#lFb").className="fb-main";$("#lInfo").textContent="¿Qué nota es? Tócala.";}};
+lNueva();
+
+/* ---- Sigue la partitura ---- */
+const PIEZAS={
+  cinco:{clef:"sol",base:60,of:[0,2,4,5,7,5,4,2],dedos:[1,2,3,4,5,4,3,2],txt:"Posición de cinco dedos, mano derecha: sube del Do al Sol y baja. Un dedo por tecla."},
+  schnitzler:{clef:"sol",base:60,of:[0,4,7,4,0,4,7,4],dedos:[1,3,5,3,1,3,5,3],txt:"Una secuencia que gira, como las de Conrad Schnitzler: Do, Mi, Sol, Mi. Dedos 1, 3, 5, 3 sin mover la mano."},
+  bajo:{clef:"fa",base:48,of:[0,7,0,7,0,7,0,7],dedos:[5,1,5,1,5,1,5,1],txt:"Bajo de dos notas, mano izquierda, en clave de fa: Do y Sol. Meñique (5) en el Do, pulgar (1) en el Sol. Sencillo y frío, como Kraftwerk."}
+};
+let piezaAct="cinco",guia=null,guiaBase=60;
+function pintaPieza(){const p=PIEZAS[piezaAct];$("#piezaTxt").textContent=p.txt;
+  drawStaff($("#st-pieza"),{clef:p.clef,notes:p.of.map(o=>p.base+o),dur:"8",fingers:p.dedos,time:true,names:true,sp:40});}
+$$("[data-pieza]").forEach(b=>b.onclick=()=>{piezaAct=b.dataset.pieza;$$("[data-pieza]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  if(guia)stop();baseOct=PIEZAS[piezaAct].base;renderPlayKb();pintaPieza();});
+pintaPieza();
+$("#piezaPlay").onclick=()=>{
+  if(playing){stop();return;}
+  const p=PIEZAS[piezaAct];guia=p.of;guiaBase=p.base;baseOct=p.base;renderPlayKb();
+  racha=0;play();$("#piezaPlay").textContent="■ Stop";
+};
+$("#octDown2").onclick=()=>cambiaOct(-12);$("#octUp2").onclick=()=>cambiaOct(12);
+
+/* ---- Dictado ---- */
+let dNotas=[],dResp=[],dEspera=false,dRacha=0;
+function dSuena(){audio();const t=ctx.currentTime+.1;dNotas.forEach((m,i)=>tono(m,t+i*.7,.6));
+  dResp=[];dEspera=false;$("#dCuenta").textContent="0 / 3";alOir(t+dNotas.length*.7,()=>{dEspera=true;$("#dInfo").textContent="Ahora tú: toca las tres notas en orden.";});}
+$("#dGo").onclick=()=>{
+  const op=[60,62,64,65,67];dNotas=[];
+  while(dNotas.length<3){const m=op[Math.floor(Math.random()*op.length)];if(m!==dNotas[dNotas.length-1])dNotas.push(m);}
+  drawStaff($("#st-dictado"),{clef:"sol",notes:[],sp:50});$("#dFb").textContent="Escucha";$("#dFb").className="fb-main";$("#dInfo").textContent="Suenan tres notas…";dSuena();
+};
+$("#dRep").onclick=()=>{if(dNotas.length){$("#dInfo").textContent="Otra vez…";dSuena();}};
+function dictadoCheck(m){
+  if(!dEspera)return;dResp.push(m%12);$("#dCuenta").textContent=dResp.length+" / 3";
+  if(dResp.length<3)return;dEspera=false;
+  const bien=dNotas.map((n,i)=>n%12===dResp[i]),todo=bien.every(Boolean);
+  dRacha=todo?dRacha+1:0;
+  drawStaff($("#st-dictado"),{clef:"sol",notes:dNotas,dur:"q",names:true,sp:50,marcas:bien.map(b=>b?"ok":"mal")});
+  $("#dFb").textContent=todo?"Perfecto":"Casi";$("#dFb").className="fb-main "+(todo?"ok":"wrong");
+  $("#dInfo").textContent=`Era: ${dNotas.map(n=>NOMBRE_ES[n%12]).join(", ")}. Tú: ${dResp.map(n=>NOMBRE_ES[n]).join(", ")}. Dictados seguidos: ${dRacha}.`;
+}
+drawStaff($("#st-dictado"),{clef:"sol",notes:[],sp:50});
+
+/* ---- Sonidos de Drift de esta clase ---- */
+$$("[data-irdrift]").forEach(b=>b.onclick=()=>{dsActual=b.dataset.irdrift;pintaDrift();if(driftSuena)paraDrift();$("#driftGuia").scrollIntoView({behavior:"smooth"});});
+
+/* ---- Checklist de la Clase 2 ---- */
+const chk2=store.get("mo-check2",{});
+$$("#check2 input").forEach(i=>{i.checked=!!chk2[i.id];i.onchange=()=>{chk2[i.id]=i.checked;store.set("mo-check2",chk2);}});
+
+/* =================== TEST DE CADA CLASE: 3 CANCIONES ===================
+   Cada canción es una lista de notas [paso, semitonos sobre la base, duración].
+   El "paso" es una semicorchea: 4 pasos = una negra, 16 pasos = un compás (igual que la rejilla de Ableton). */
+const negras=(bar,a)=>a.map((st,i)=>st==null?null:[bar*16+i*4,st,4]).filter(Boolean);
+const corcheas=(bar,a,desde=0)=>a.map((st,i)=>st==null?null:[bar*16+desde+i*2,st,2]).filter(Boolean);
+const TESTS={
+ 1:[
+  {t:"Pulso Kling Klang",g:"Al estilo de Kraftwerk",txt:"Nivel 0: negras en el Do, como un reloj. En el último compás, sube al Do agudo.",base:48,bpm:90,bars:4,
+   notas:[...negras(0,[0,0,0,0]),...negras(1,[0,0,0,0]),...negras(2,[0,0,0,0]),...negras(3,[12,12,12,12])]},
+  {t:"Motor",g:"Al estilo de DAF",txt:"Corcheas sin parar en el Do, con un salto al Do agudo en cada parte final. Cuenta «1 y 2 y 3 y 4 y».",base:48,bpm:100,bars:4,
+   notas:[0,1,2,3].flatMap(b=>corcheas(b,[0,0,0,12,0,0,0,12]))},
+  {t:"Taller",g:"Al estilo de Der Plan",txt:"Negras, corcheas y silencios mezclados. Los huecos también son música: no toques donde no hay nota.",base:48,bpm:95,bars:4,
+   notas:[...negras(0,[0,null,null,0]),...corcheas(0,[0,12],4),...negras(1,[0,null,null,0]),...corcheas(1,[0,12],4),
+          ...corcheas(2,[0,12,0,12]),...negras(2,[null,null,0,12]),...negras(3,[0,null,0,null])]}
+ ],
+ 2:[
+  {t:"Escalera",g:"Al estilo de Kraftwerk",txt:"Nivel 1: posición de cinco dedos, en negras. Sube del Do al Fa, baja desde el Sol y termina con Do-Mi-Sol.",base:60,bpm:90,bars:4,
+   notas:[...negras(0,[0,2,4,5]),...negras(1,[7,5,4,2]),...negras(2,[0,4,7,4]),...negras(3,[0,null,null,null])]},
+  {t:"Secuencia",g:"Al estilo de Conrad Schnitzler",txt:"Corcheas que giran sin mover la mano: dedos 1-3-5-3, luego 2-4-5-4.",base:60,bpm:100,bars:4,
+   notas:[...corcheas(0,[0,4,7,4,0,4,7,4]),...corcheas(1,[2,5,7,5,2,5,7,5]),...corcheas(2,[4,7,4,0,4,7,4,0]),...corcheas(3,[2,5,4,2]),...negras(3,[null,null,0,null])]},
+  {t:"Juguete",g:"Al estilo de Felix Kubin",txt:"Mezcla negras y corcheas y usa tu primera tecla negra: Fa♯. Tócala con el dedo 4, igual que el Fa.",base:60,bpm:105,bars:4,
+   notas:[...negras(0,[0,null,4,4]),...corcheas(0,[0,2],4),...corcheas(1,[5,6]),...negras(1,[null,7,7,4]),
+          ...corcheas(2,[7,6,5,4]),...negras(2,[null,null,2,2]),...corcheas(3,[0,4,7,4]),...negras(3,[null,null,0,null])]}
+ ]
+};
+Object.entries(TESTS).forEach(([cl,L])=>L.forEach((c,i)=>{c.id=cl+"-"+i;c.notas.sort((a,b)=>a[0]-b[0]);}));
+/* Toca con los clásicos: notas [paso, semitonos, duración]. rep(n,fn) repite un compás n veces. */
+const rep=(n,fn)=>Array.from({length:n},(_,b)=>fn(b)).flat();
+const semis=(bar,a,desde=0)=>a.map((st,i)=>st==null?null:[bar*16+desde+i,st,1]).filter(Boolean);
+const CLASICOS={
+ 1:[
+  {t:"Trans-Europe Express",g:"Kraftwerk · 1977",txt:"El traqueteo del tren con una sola nota: largo, corto, largo, y dos golpes al final del compás que suben al Do agudo.",base:48,bpm:100,bars:4,
+   notas:rep(4,b=>[[b*16,0,4],[b*16+6,0,2],[b*16+8,0,4],[b*16+12,12,2],[b*16+14,0,2]])},
+  {t:"The Robots",g:"Kraftwerk · 1978",txt:"Bajo de robot: Do grave y Do agudo en corcheas, y un hueco al final de cada compás para respirar.",base:48,bpm:100,bars:4,
+   notas:rep(4,b=>corcheas(b,[0,12,0,12,0,12,null,null]))},
+  {t:"Ballet Statique",g:"Conrad Schnitzler · Con, 1978",txt:"Una secuencia que gira sin parar. Los dos primeros compases van en corcheas, los dos últimos en negras: la máquina se frena.",base:48,bpm:90,bars:4,
+   notas:[...corcheas(0,[0,0,12,0,0,12,0,12]),...corcheas(1,[0,0,12,0,0,12,0,12]),...negras(2,[0,12,0,12]),...negras(3,[0,0,12,null])]},
+  {t:"Der Mussolini",g:"DAF · 1981",txt:"El bajo en corcheas con un doble golpe de semicorcheas en el tercer tiempo. Va más lento que el disco: súbelo cuando te salga.",base:48,bpm:95,bars:4,
+   notas:rep(4,b=>[...corcheas(b,[0,0,0,12]),...semis(b,[0,0],8),...corcheas(b,[0,12],10),[b*16+14,0,2]])},
+  {t:"Verschwende deine Jugend",g:"DAF · 1981",txt:"Semicorcheas sin parar en el Do: cuatro por tiempo, la última de cada tiempo arriba. Empieza en «Más lento».",base:48,bpm:80,bars:2,
+   notas:rep(2,b=>semis(b,[0,0,0,12,0,0,0,12,0,0,0,12,0,0,0,12]))},
+  {t:"Geri Reig",g:"Der Plan · 1980",txt:"Ritmo de cacharro casero: notas donde no te lo esperas y silencios largos. Escúchalo dos veces antes de probar.",base:48,bpm:95,bars:4,
+   notas:[[0,0,2],[6,0,2],[10,12,2],[16,0,4],[24,12,2],[26,0,2],[32,0,2],[38,0,2],[42,12,2],[48,0,2],[52,0,2],[54,12,2],[56,0,4]]}
+ ],
+ 2:[
+  {t:"Europe Endless",g:"Kraftwerk · 1977",txt:"Melodía lenta y tranquila con la mano derecha en posición de cinco dedos. Las notas largas (blancas) duran dos tiempos: mantén la tecla.",base:60,bpm:90,bars:4,
+   notas:[[0,4,4],[4,2,4],[8,0,8],[16,2,4],[20,4,4],[24,7,8],[32,5,4],[36,4,4],[40,2,8],[48,4,4],[52,2,4],[56,0,8]]},
+  {t:"Computer Love",g:"Kraftwerk · 1981",txt:"La melodía en corcheas que salta y vuelve, siempre dentro de Do-Sol. Dedos 5-3-5-3 y bajando.",base:60,bpm:95,bars:4,
+   notas:[...corcheas(0,[7,4,7,4,7,4,5,4]),...corcheas(1,[5,2,5,2,5,2,4,2]),...corcheas(2,[4,0,4,0,4,0,2,4]),...negras(3,[2,null,0,null])]},
+  {t:"The Model",g:"Kraftwerk · 1978",txt:"El riff del sinte: repetitivo, con un salto al Do agudo. El Do agudo lo tocas estirando el dedo 5 o moviendo la mano.",base:60,bpm:100,bars:4,
+   notas:rep(2,b=>[...corcheas(b*2,[0,0,7,12,7,5,4,2]),...negras(b*2+1,[0,null]),...corcheas(b*2+1,[4,5,7,4],8)])},
+  {t:"Con",g:"Conrad Schnitzler · 1978",txt:"Secuencia oscura con tu primera nota negra en serio: Re♯ (Mi♭). Do, Re♯ y Sol suenan a menor, a sótano. Dedos 1-2-4-2 (o 1-3-5-3).",base:60,bpm:100,bars:4,
+   notas:[...corcheas(0,[0,3,7,3,0,3,7,3]),...corcheas(1,[0,3,7,3,0,3,7,3]),...corcheas(2,[2,5,7,5,2,5,7,5]),...corcheas(3,[0,3,7,3]),...negras(3,[null,null,0,null])]},
+  {t:"Der Mussolini · bajo",g:"DAF · 1981",txt:"Mano izquierda, en clave de fa: Do grave en corcheas y un Sol de paso. Meñique (5) en el Do, pulgar (1) en el Sol.",base:48,bpm:95,bars:4,
+   notas:rep(4,b=>corcheas(b,b%2?[0,0,7,0,0,7,0,7]:[0,0,0,7,0,0,7,0]))}
+ ]
+};
+Object.entries(CLASICOS).forEach(([cl,L])=>L.forEach((c,i)=>{c.id="cl"+cl+"-"+i;c.notas.sort((a,b)=>a[0]-b[0]);}));
+
+const SW=10,RX0=46,RH=22;
+// Piano roll como el de Ableton: una fila por nota, el tiempo de izquierda a derecha
+function pintaRoll(sec,song){
+  const ps=[...new Set(song.notas.map(n=>n[1]))].sort((a,b)=>b-a),pasos=song.bars*16,W=RX0+pasos*SW+2,alto=ps.length*RH,H=alto+16;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Piano roll de la canción">`;
+  ps.forEach((p,r)=>{const m=song.base+p;s+=`<rect class="rr${esNegra(m)?" rn":""}" x="${RX0}" y="${r*RH}" width="${pasos*SW}" height="${RH}"/><text class="rl" x="${RX0-5}" y="${r*RH+15}" text-anchor="end">${NOMBRE_ES[m%12]}${p>=12?" ↑":""}</text>`;});
+  for(let k=0;k<=pasos;k+=4)s+=`<line class="${k%16?"rb":"rbar"}" x1="${RX0+k*SW}" x2="${RX0+k*SW}" y1="0" y2="${alto}"/>`;
+  song.notas.forEach(([st,p,d])=>{s+=`<rect class="nr" x="${RX0+st*SW+1}" y="${ps.indexOf(p)*RH+2}" width="${d*SW-2}" height="${RH-4}" rx="2"/>`;});
+  for(let b=0;b<song.bars;b++)s+=`<text class="rl" x="${RX0+b*16*SW+3}" y="${H-3}">${b+1}</text>`;
+  sec.querySelector(".js-roll").innerHTML=s+`<rect class="ph" x="${RX0}" y="0" width="2" height="${alto}" style="display:none"/></svg>`;
+}
+// Sonido propio del test, por un bus que se puede cortar de golpe al pulsar Parar
+function tNota(bus,m,t,dur,vol){
+  const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain(),pk=.35*vol;
+  o.type=m<60?"sawtooth":"triangle";o.frequency.value=440*Math.pow(2,(m-69)/12);f.type="lowpass";
+  f.frequency.setValueAtTime(m<60?2000:9000,t);if(m<60)f.frequency.exponentialRampToValueAtTime(450,t+.2);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+.008);g.gain.setValueAtTime(pk,t+dur*.8);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(f).connect(g).connect(bus);o.start(t);o.stop(t+dur+.02);
+}
+function tClick(bus,t,fuerte){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=fuerte?1600:1000;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(fuerte?.3:.16,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g).connect(bus);o.start(t);o.stop(t+.07);}
+const luzKb=(m,c,on)=>$$(`.kb-host rect[data-m="${m}"]`).forEach(r=>r.classList.toggle(c,on));
+
+let T=null; // el test que está sonando (solo uno a la vez)
+function testPara(){
+  if(!T)return;const x=T;T=null;
+  x.timers.forEach(clearTimeout);cancelAnimationFrame(x.raf);try{x.bus.disconnect()}catch(e){}
+  $$(".kb-host .key-lit,.kb-host .key-target").forEach(r=>r.classList.remove("key-lit","key-target"));
+  x.sec.querySelectorAll(".nr.on").forEach(r=>r.classList.remove("on"));
+  x.sec.querySelector(".js-tesc").textContent="▶ Escuchar";x.sec.querySelector(".js-tprueba").textContent="Prueba tú";
+  const ph=x.sec.querySelector(".ph");if(ph)ph.style.display="none";
+}
+function testArranca(sec,song,modo){
+  audio();if(playing)stop();testPara();
+  baseOct=song.base;renderPlayKb();pintaRoll(sec,song);
+  const paso=60/(song.bpm*+sec.querySelector(".js-tvel").value)/4,cuenta=16; // un compás de cuenta antes de empezar
+  const bus=ctx.createGain();bus.connect(master);
+  const t0=ctx.currentTime+.2+cuenta*paso,fb=sec.querySelector(".js-tfb"),info=sec.querySelector(".js-tinfo");
+  T={sec,song,modo,t0,paso,bus,timers:[],raf:0,notas:[],vuelta:0};
+  for(let k=-cuenta;k<0;k+=4)tClick(bus,t0+k*paso,k%16===0);
+  for(let b=0;b<4;b++)testProg(t0-(cuenta-b*4)*paso,()=>{fb.textContent=String(4-b);fb.className="fb-main js-tfb";info.textContent=modo==="prueba"?"Prepárate: la primera tecla roja ya está marcada.":"Escucha y mira las teclas.";});
+  if(modo==="prueba")luzKb(song.base+song.notas[0][1],"key-target",true);
+  testVuelta(t0);
+  const ph=sec.querySelector(".ph");ph.style.display="";
+  const total=song.bars*16;
+  // La línea roja vuelve al principio en cada vuelta del loop
+  const anim=()=>{if(!T)return;const x=(ctx.currentTime-btSeg()-T.t0)/paso;ph.setAttribute("x",RX0+Math.max(0,Math.min(total,x))*SW);T.raf=requestAnimationFrame(anim);};anim();
+  sec.querySelector(modo==="escucha"?".js-tesc":".js-tprueba").textContent="■ Parar";
+}
+// Dibujos sincronizados con lo que oyes: esperan también el retraso Bluetooth
+function testProg(t,fn){T.timers.push(setTimeout(fn,Math.max(0,(t+btSeg()-ctx.currentTime)*1000)));}
+// Programa una vuelta completa de la canción empezando en "ts". Con Loop activado, encadena la siguiente sin cuenta.
+function testVuelta(ts){
+  const x=T,{sec,song,modo,paso,bus}=x,v=x.vuelta,fin=ts+song.bars*16*paso,guiaSon=sec.querySelector(".js-tguia").checked;
+  const rects=[...sec.querySelectorAll(".nr")],fb=sec.querySelector(".js-tfb");
+  for(let k=0;k<song.bars*16;k+=4)tClick(bus,ts+k*paso,k%16===0);
+  const nuevas=song.notas.map(([s,st,d],i)=>({t:ts+s*paso,m:song.base+st,d:d*paso,res:null,el:rects[i],v}));
+  x.notas.push(...nuevas);
+  testProg(ts,()=>{x.t0=ts;if(v>0){rects.forEach(r=>r.classList.remove("ok","casi","mal","perdida"));}});
+  nuevas.forEach((n,i)=>{
+    if(modo==="escucha"||guiaSon)tNota(bus,n.m,n.t,n.d*.85,modo==="escucha"?1:.4);
+    testProg(n.t,()=>{luzKb(n.m,"key-target",false);luzKb(n.m,"key-lit",true);n.el.classList.add("on");
+      if(i===0&&v===0)fb.textContent="¡Ya!";
+      // La siguiente nota (también la primera de la vuelta siguiente) se marca en rosa
+      const sig=nuevas[i+1]||(x.sec.querySelector(".js-tloop").checked?{m:nuevas[0].m}:null);
+      if(modo==="prueba"&&sig&&T===x)luzKb(sig.m,"key-target",true);});
+    testProg(n.t+n.d*.85,()=>{luzKb(n.m,"key-lit",false);n.el.classList.remove("on");});
+  });
+  // Un poco antes del final decide: otra vuelta (Loop) o terminar. El interruptor se lee en ese momento.
+  x.timers.push(setTimeout(()=>{
+    if(T!==x)return;
+    if(sec.querySelector(".js-tloop").checked){x.vuelta++;testVuelta(fin);testProg(fin-.05,()=>testNota(v,true));}
+    else testProg(fin+.1,testFin);
+  },Math.max(0,(fin-.3-ctx.currentTime)*1000)));
+}
+// Nota de una vuelta: en Loop se enseña al empezar la siguiente, sin parar
+function testNota(v,enLoop){
+  if(!T||T.modo!=="prueba")return null;
+  const {sec,song}=T,ns=T.notas.filter(n=>n.v===v),fb=sec.querySelector(".js-tfb"),info=sec.querySelector(".js-tinfo");
+  ns.forEach(n=>{if(!n.res){n.res="perdida";if(!enLoop)n.el.classList.add("perdida");}});
+  const ok=ns.filter(n=>n.res==="ok").length,casi=ns.filter(n=>n.res==="casi").length,pct=Math.round((ok+casi*.5)/ns.length*100);
+  const k="mo-test-"+song.id,mej=Math.max(pct,store.get(k,0));store.set(k,mej);
+  fb.textContent=pct>=90?"Superada":pct>=70?"Casi":"Otra vez";fb.className="fb-main js-tfb "+(pct>=90?"ok":pct>=70?"early":"wrong");
+  info.textContent=(enLoop?`Vuelta ${v+1}: `:"")+`${pct} %: ${ok} a tiempo, ${casi} casi, ${ns.length-ok-casi} fallos. Tu mejor marca: ${mej} %.`+
+    (enLoop?" Sigue, el loop continúa.":(pct<70?" Prueba con «Más lento», la guía sonora o el Loop.":"")+" En el piano roll: verde a tiempo, naranja casi, rojo discontinuo fallo.");
+  pintaBest(sec);
+}
+function testFin(){
+  if(!T)return;const {sec,modo,vuelta}=T,fb=sec.querySelector(".js-tfb"),info=sec.querySelector(".js-tinfo");
+  if(modo==="prueba")testNota(vuelta,false);
+  const marcas=[...sec.querySelectorAll(".nr")].map(r=>r.getAttribute("class"));
+  testPara();
+  // testPara limpia el piano roll: devolvemos las marcas de la última vuelta
+  sec.querySelectorAll(".nr").forEach((r,i)=>r.setAttribute("class",marcas[i].replace(" on","")));
+  if(modo!=="prueba"){fb.textContent="Tu turno";fb.className="fb-main js-tfb";info.textContent="Ahora pulsa «Prueba tú» y toca cuando se encienda cada tecla roja.";}
+}
+// Cada pulsación se compara con la nota más cercana en el tiempo que aún no has tocado
+function testCheck(m){
+  if(!T||T.modo!=="prueba")return;
+  const lat=btSeg()>0?btSeg():(ctx.outputLatency||ctx.baseLatency||0),t=ctx.currentTime-lat;
+  let best=null,bd=1e9;T.notas.forEach(n=>{if(n.res)return;const d=Math.abs(t-n.t);if(d<bd){bd=d;best=n;}});
+  const fb=T.sec.querySelector(".js-tfb"),info=T.sec.querySelector(".js-tinfo"),pon=(txt,c,i)=>{fb.textContent=txt;fb.className="fb-main js-tfb "+c;info.textContent=i;};
+  if(!best||bd>.25){pon("Fuera","late","Ahí no tocaba ninguna nota: espera a la tecla roja.");return;}
+  const ms=Math.round((t-best.t)*1000),sg=(ms>=0?"+":"")+ms+" ms";
+  if(m%12!==best.m%12){best.res="mal";pon("Otra nota","wrong",`Tocaba ${NOMBRE_ES[best.m%12]} y has tocado ${NOMBRE_ES[m%12]}.`);}
+  else if(Math.abs(ms)<=90){best.res="ok";pon("Bien","ok",sg);}
+  else{best.res="casi";pon(ms<0?"Pronto":"Tarde","early",sg);}
+  best.el.classList.add(best.res);
+}
+function pintaBest(sec){sec.querySelectorAll(".js-tsel button").forEach(b=>{const v=store.get("mo-test-"+sec._L[+b.dataset.i].id,0);b.querySelector(".js-best").textContent=v?` · ${v} %`:"";});}
+function montaTest(sec,cl,L,cab){
+  L=L||TESTS[cl];sec._L=L;let sel=0;
+  sec.innerHTML=(cab||`<div class="sec-head"><span class="label">Test de la Clase ${cl}</span><h2>Tres canciones</h2></div>`)+`
+  <p>Activa <b>🔁 Loop</b> para que la canción se repita sin parar hasta que pulses Parar. Primero <b>escúchala</b>: la página la toca y verás encenderse las teclas. Luego <b>pruébala tú</b>: tras un compás de cuenta (4 clics), cada tecla se pone roja justo cuando tienes que tocarla, y la siguiente se marca en rosa para que te prepares. Al final tienes tu nota.</p>
+  <div class="figure">
+    <div class="presets js-tsel" role="group" aria-label="Canción">${L.map((c,i)=>`<button class="btn sm" type="button" data-i="${i}" aria-pressed="${i===0}">${i+1} · ${c.t}<span class="js-best"></span></button>`).join("")}</div>
+    <p class="nofocus js-tdesc"></p>
+    <div class="roll js-roll"></div>
+    <div class="transport">
+      <button class="btn js-tesc" type="button">▶ Escuchar</button>
+      <button class="btn primary js-tprueba" type="button">Prueba tú</button>
+      <label class="bpm"><select class="js-tvel" aria-label="Tempo"><option value="1">Tempo normal</option><option value="0.8">Más lento</option></select></label>
+      <label class="tchk tloop"><input type="checkbox" class="js-tloop"> 🔁 Loop</label>
+      <label class="tchk"><input type="checkbox" class="js-tguia"> Guía sonora al probar</label>
+    </div>
+    <div class="kb"><div class="kb-host"></div></div>
+    <div class="feedback" aria-live="polite"><span class="fb-main js-tfb">—</span><span class="nofocus js-tinfo">Pulsa «Escuchar».</span></div>
+    <span class="cap solo-lk">Con el Launchkey conectado (botón «Conectar Launchkey» de arriba del todo) toca en cualquier octava: vale la nota, no la altura.</span>
+    <span class="cap solo-pc">Toca en el teclado de la pantalla o con las teclas <kbd>A</kbd> a <kbd>Ñ</kbd>. Vale cualquier octava.</span>
+  </div>`;
+  const elige=i=>{if(T&&T.sec===sec)testPara();sel=i;const c=L[i];
+    sec.querySelectorAll(".js-tsel button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));
+    sec.querySelector(".js-tdesc").innerHTML=`<b>${c.g}</b> · ${c.bpm} BPM · ${c.bars} compases. ${c.txt}`;pintaRoll(sec,c);
+    sec.querySelector(".js-tfb").textContent="—";sec.querySelector(".js-tfb").className="fb-main js-tfb";sec.querySelector(".js-tinfo").textContent="Pulsa «Escuchar».";};
+  sec.querySelectorAll(".js-tsel button").forEach(b=>b.onclick=()=>{elige(+b.dataset.i);baseOct=L[sel].base;renderPlayKb();});
+  sec.querySelector(".js-tesc").onclick=()=>{if(T&&T.sec===sec&&T.modo==="escucha")testPara();else testArranca(sec,L[sel],"escucha");};
+  sec.querySelector(".js-tprueba").onclick=()=>{if(T&&T.sec===sec&&T.modo==="prueba")testPara();else testArranca(sec,L[sel],"prueba");};
+  elige(0);pintaBest(sec);
+}
+$$("section.test").forEach(s=>montaTest(s,+s.dataset.cl));
+$$("section.clasicos").forEach(s=>{const k=s.dataset.cl;montaTest(s,k,CLASICOS[k],`<div class="sec-head"><span class="label">Final de la clase ${k}</span><h2>Toca con los clásicos</h2></div>
+  <p>Las líneas de bajo, riffs y melodías de los temas de esta clase, para tocarlas aquí mismo. Están <b>simplificadas a tu nivel</b> (y pasadas a Do para que caigan en lo que ya sabes): son <b>aproximaciones sacadas de oído</b>, no la partitura oficial. Cuando te salgan, pon el disco y tócalas encima.</p>`);});
+renderPlayKb();
+
+
+})();
+</script>
