@@ -150,6 +150,7 @@ details.extra[open]{display:grid;gap:.8rem}
 .roll .rb{stroke:var(--line);stroke-width:1} .roll .rbar{stroke:var(--muted);stroke-width:1.5}
 .roll .rl{font:500 12px var(--f-mono);fill:var(--muted)}
 .tchk{display:inline-flex;align-items:center;gap:.4rem;font-size:.9rem}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .tloop{border:2px solid var(--ink);padding:.35rem .7rem;font-weight:600}
 .tloop:has(input:checked){background:var(--ink);color:var(--bg)}
 .roll .nr{fill:var(--ink)} .roll .nr.on{fill:var(--red)} .roll .nr.ok{fill:var(--ok)} .roll .nr.casi{fill:var(--warn)}
@@ -274,6 +275,9 @@ dt{font-weight:600} dd{margin:0;color:var(--muted)}
   </div>
   <div class="bloque-info" id="bloqueInfo" hidden></div>
 </header>
+
+<!-- REPASO MEZCLADO -->
+<section class="repaso" id="repaso"></section>
 
 <div class="mision" id="clase1">
   <span class="label">Clase 1 · Bloques 0 y 1 · Misión</span>
@@ -499,6 +503,9 @@ Tono: claro, tranquilo y directo, como un profesor paciente.</pre>
 <section class="clasicos" id="clasicos1" data-cl="1"></section>
 
 <!-- CHECKLIST -->
+<!-- GIMNASIO CLASE 1 -->
+<section class="gym" id="gym1" data-cl="1"></section>
+
 <!-- TEST CLASE 1 -->
 <section class="test" id="test1" data-cl="1"></section>
 
@@ -703,6 +710,9 @@ Tono: claro, tranquilo y directo, como un profesor paciente.</pre>
 <section class="clasicos" id="clasicos2" data-cl="2"></section>
 
 <!-- C2 · MISIÓN Y GLOSARIO -->
+<!-- GIMNASIO CLASE 2 -->
+<section class="gym" id="gym2" data-cl="2"></section>
+
 <!-- TEST CLASE 2 -->
 <section class="test" id="test2" data-cl="2"></section>
 
@@ -1521,6 +1531,7 @@ function testNota(v,enLoop){
   info.textContent=(enLoop?`Vuelta ${v+1}: `:"")+`${pct} %: ${ok} a tiempo, ${casi} casi, ${ns.length-ok-casi} fallos. Tu mejor marca: ${mej} %.`+
     (enLoop?" Sigue, el loop continúa.":(pct<70?" Prueba con «Más lento», la guía sonora o el Loop.":"")+" En el piano roll: verde a tiempo, naranja casi, rojo discontinuo fallo.");
   pintaBest(sec);
+  if(sec._onNota)sec._onNota(pct);
 }
 function testFin(){
   if(!T)return;const {sec,modo,vuelta}=T,fb=sec.querySelector(".js-tfb"),info=sec.querySelector(".js-tinfo");
@@ -1547,7 +1558,7 @@ function testCheck(m){
 function pintaBest(sec){sec.querySelectorAll(".js-tsel button").forEach(b=>{const v=store.get("mo-test-"+sec._L[+b.dataset.i].id,0);b.querySelector(".js-best").textContent=v?` · ${v} %`:"";});}
 function montaTest(sec,cl,L,cab){
   L=L||TESTS[cl];sec._L=L;let sel=0;
-  sec.innerHTML=(cab||`<div class="sec-head"><span class="label">Test de la Clase ${cl}</span><h2>Tres canciones</h2></div>`)+`
+  sec.innerHTML=(cab!=null?cab:`<div class="sec-head"><span class="label">Test de la Clase ${cl}</span><h2>Tres canciones</h2></div>`)+`
   <p>Activa <b>🔁 Loop</b> para que la canción se repita sin parar hasta que pulses Parar. Primero <b>escúchala</b>: la página la toca y verás encenderse las teclas. Luego <b>pruébala tú</b>: tras un compás de cuenta (4 clics), cada tecla se pone roja justo cuando tienes que tocarla, y la siguiente se marca en rosa para que te prepares. Al final tienes tu nota.</p>
   <div class="figure">
     <div class="presets js-tsel" role="group" aria-label="Canción">${L.map((c,i)=>`<button class="btn sm" type="button" data-i="${i}" aria-pressed="${i===0}">${i+1} · ${c.t}<span class="js-best"></span></button>`).join("")}</div>
@@ -1580,5 +1591,87 @@ $$("section.clasicos").forEach(s=>{const k=s.dataset.cl;montaTest(s,k,CLASICOS[k
 renderPlayKb();
 
 
+
+/* =================== GIMNASIO: ejercicios infinitos + REPASO mezclado ===================
+   Cada clase registra un generador en GYM[clase]. El generador recibe el nivel (1 a 5) y devuelve
+   una "canción" nueva cada vez, con el mismo formato que los tests: así se toca con el mismo reproductor. */
+const azar=a=>a[Math.floor(Math.random()*a.length)];
+// Figuras de un tiempo (4 semicorcheas): lista de [inicio, duración] en semicorcheas, o vacía = silencio
+const FIG={negra:[[0,4]],sil:[],corcheas:[[0,2],[2,2]],corSil:[[0,2]],semis:[[0,1],[1,1],[2,1],[3,1]],corSemis:[[0,2],[2,1],[3,1]]};
+const FIG_NIVEL={1:["negra"],2:["negra","negra","sil"],3:["negra","corcheas","corcheas"],4:["negra","corcheas","sil","corSil"],5:["corcheas","semis","corSemis","negra","corSil"]};
+const NIVEL_TXT={
+  1:{1:"Nivel 1: solo negras en el Do.",2:"Nivel 2: negras y silencios. No toques en los huecos.",3:"Nivel 3: negras y corcheas, con algún salto al Do agudo.",4:"Nivel 4: corcheas, silencios y medios tiempos.",5:"Nivel 5: semicorcheas mezcladas, al estilo DAF."},
+  2:{1:"Nivel 1: negras, de tecla en tecla (Do a Sol).",2:"Nivel 2: negras con saltos dentro de Do-Sol.",3:"Nivel 3: corcheas, de tecla en tecla.",4:"Nivel 4: corcheas con saltos.",5:"Nivel 5: con teclas negras (Fa♯, Re♯) y a veces bajo en clave de fa."}
+};
+function genRitmo(n){
+  const bars=n<=2?2:4,notas=[];
+  for(let b=0;b<bars;b++)for(let t=0;t<4;t++){
+    let f=azar(FIG_NIVEL[n]);if(b===0&&t===0&&f==="sil")f="negra";
+    FIG[f].forEach(([st,d])=>notas.push([b*16+t*4+st,n>=3&&Math.random()<.22?12:0,d]));
+  }
+  return {t:"Ejercicio de ritmo",g:"Gimnasio · Clase 1",txt:NIVEL_TXT[1][n],base:48,bpm:78+n*6,bars,notas};
+}
+function genMelodia(n){
+  const bajo=n===5&&Math.random()<.35,base=bajo?48:60,pool=n===5?[0,2,3,4,5,6,7]:[0,2,4,5,7];
+  const bars=n<=2?2:4,ritmo=n<=2?["negra"]:n===5?["negra","corcheas","corcheas"]:["corcheas","corcheas","negra"];
+  let i=0;const notas=[],paso=()=>{ // por grados (de tecla en tecla) o con saltos según el nivel
+    if(n===1||n===3)i=Math.max(0,Math.min(pool.length-1,i+azar([-1,1,1,-1,0])));else i=Math.floor(Math.random()*pool.length);
+    return pool[i];};
+  for(let b=0;b<bars;b++)for(let t=0;t<4;t++){
+    const ult=b===bars-1&&t===3;
+    if(ult){notas.push([b*16+12,0,4]);continue;} // termina siempre en Do: suena a «cerrado»
+    FIG[b===0&&t===0?"negra":azar(ritmo)].forEach(([st,d])=>notas.push([b*16+t*4+st,b===0&&t===0&&st===0?0:paso(),d]));
+  }
+  return {t:bajo?"Bajo en clave de fa":"Ejercicio de melodía",g:"Gimnasio · Clase 2",txt:NIVEL_TXT[2][n]+(bajo?" Este va con la mano izquierda, en el Do grave.":""),base,bpm:76+n*5,bars,notas};
+}
+const GYM={1:genRitmo,2:genMelodia};
+const CLASES_LISTAS=Object.keys(GYM).map(Number);
+const nivelDe=cl=>store.get("mo-gym-nivel-"+cl,1);
+let gymN=0;
+function nuevaCancion(cl,n){const c=GYM[cl](n);c.id=`gym${cl}-n${n}`;c.notas.sort((a,b)=>a[0]-b[0]);gymN++;c.t+=" #"+gymN;return c;}
+
+function montaGym(sec,cl){
+  sec.innerHTML=`<div class="sec-head"><span class="label">Gimnasio de la Clase ${cl}</span><h2>Ejercicios sin fin</h2></div>
+  <p>Cada vez que pulsas «Nuevo ejercicio» sale uno distinto, del nivel que elijas. Es la forma de fijar lo aprendido: muchas repeticiones, siempre con variaciones. Cuando saques un 90 % o más dos veces seguidas, sube de nivel.</p>
+  <div class="figure">
+    <div class="presets js-gniv" role="group" aria-label="Nivel">${[1,2,3,4,5].map(n=>`<button class="btn sm" type="button" data-n="${n}">Nivel ${n}</button>`).join("")}</div>
+    <div class="transport"><button class="btn primary js-gnew" type="button">↻ Nuevo ejercicio</button><span class="chip">Hechos hoy: <b class="js-ghoy">0</b></span></div>
+    <div class="js-gplayer"></div>
+  </div>`;
+  const pl=sec.querySelector(".js-gplayer");let seguidos=0;
+  const pinta=()=>sec.querySelectorAll(".js-gniv button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===nivelDe(cl)));
+  const nuevo=()=>{if(T&&T.sec===pl)testPara();const c=nuevaCancion(cl,nivelDe(cl));
+    montaTest(pl,cl,[c],"");pl.querySelector(".js-tsel").style.display="none";renderPlayKb();pl._onNota=pct=>{cuentaHoy();
+      seguidos=pct>=90?seguidos+1:0;const n=nivelDe(cl);
+      if(seguidos>=2&&n<5){pl.querySelector(".js-tinfo").textContent+=` Dos seguidos por encima del 90 %: prueba el nivel ${n+1}.`;}};
+    sec.querySelector(".js-ghoy").textContent=hoy().n;};
+  sec.querySelectorAll(".js-gniv button").forEach(b=>b.onclick=()=>{store.set("mo-gym-nivel-"+cl,+b.dataset.n);seguidos=0;pinta();nuevo();});
+  sec.querySelector(".js-gnew").onclick=nuevo;pinta();nuevo();
+}
+// Contador de ejercicios del día (se reinicia cada día)
+function hoy(){const d=new Date().toDateString(),h=store.get("mo-hoy",{d,n:0});return h.d===d?h:{d,n:0};}
+function cuentaHoy(){const h=hoy();h.n++;store.set("mo-hoy",h);$$(".js-ghoy").forEach(e=>e.textContent=h.n);}
+
+/* Repaso mezclado: ejercicios de TODAS las clases ya hechas, alternando, a tu nivel de cada una */
+function montaRepaso(sec){
+  sec.innerHTML=`<div class="sec-head"><span class="label">Antes de empezar · 5 minutos</span><h2>Repaso mezclado</h2></div>
+  <p>Lo que no se repasa se olvida. Aquí te salen ejercicios de todas las clases que ya tienes, mezclados y cada uno a tu nivel. Haz unos cuantos cada vez que abras el cuaderno, antes de seguir con lo nuevo.</p>
+  <div class="figure">
+    <div class="transport"><button class="btn primary js-rnew" type="button">↻ Siguiente ejercicio</button><span class="chip">Hechos hoy: <b class="js-ghoy">0</b> / 10</span></div>
+    <p class="nofocus js-rde"></p>
+    <div class="js-rplayer"></div>
+  </div>`;
+  const pl=sec.querySelector(".js-rplayer");let ult=null;
+  const nuevo=()=>{if(T&&T.sec===pl)testPara();
+    // Alterna clases para mezclar: nunca dos seguidas de la misma si hay más de una
+    const op=CLASES_LISTAS.filter(c=>c!==ult||CLASES_LISTAS.length===1),cl=azar(op);ult=cl;
+    const c=nuevaCancion(cl,nivelDe(cl));montaTest(pl,cl,[c],"");pl.querySelector(".js-tsel").style.display="none";renderPlayKb();pl._onNota=()=>cuentaHoy();
+    sec.querySelector(".js-rde").textContent=`De la Clase ${cl} · tu nivel ${nivelDe(cl)} (lo cambias en el gimnasio de esa clase).`;
+    $$(".js-ghoy").forEach(e=>e.textContent=hoy().n);};
+  sec.querySelector(".js-rnew").onclick=nuevo;nuevo();
+}
+$$("section.gym").forEach(s=>montaGym(s,+s.dataset.cl));
+$$("section.repaso").forEach(montaRepaso);
+renderPlayKb();
 })();
 </script>
