@@ -1720,7 +1720,7 @@ function testVuelta(ts){
   const x=T,{sec,song,modo,paso,bus}=x,v=x.vuelta,fin=ts+song.bars*16*paso,guiaSon=sec.querySelector(".js-tguia").checked;
   const rects=[...sec.querySelectorAll(".nr")],fb=sec.querySelector(".js-tfb");
   for(let k=0;k<song.bars*16;k+=4)tClick(bus,ts+k*paso,k%16===0);
-  if(v>0)testProg(ts,()=>{if(T===x)fb.textContent="¡Ya!";});
+  if(v>0&&modo==="prueba")testProg(ts,()=>{if(T===x)fb.textContent="¡Ya!";});
   const nuevas=song.notas.map(([s,st,d],i)=>({t:ts+s*paso,m:song.base+st,d:d*paso,res:null,el:rects[i],v}));
   x.notas.push(...nuevas);
   testProg(ts,()=>{x.t0=ts;if(v>0){rects.forEach(r=>r.classList.remove("ok","casi","mal","perdida"));}});
@@ -1737,10 +1737,11 @@ function testVuelta(ts){
   x.timers.push(setTimeout(()=>{
     if(T!==x)return;
     // Loop: entre vuelta y vuelta suena otra vez el compás de cuenta (4 clics) y la cuenta atrás 4-3-2-1
-    if(sec.querySelector(".js-tloop").checked){x.vuelta++;const sig=fin+16*paso;
+    // (solo en «Prueba tú»: en «Escuchar» el loop sigue sin parar)
+    if(sec.querySelector(".js-tloop").checked){x.vuelta++;const cuenta=modo==="prueba",sig=fin+(cuenta?16*paso:0);
       testProg(fin-.05,()=>testNota(v,true));
-      for(let k=0;k<16;k+=4)tClick(bus,fin+k*paso,k===0);
-      for(let b=0;b<4;b++)testProg(fin+b*4*paso,()=>{if(T!==x)return;fb.textContent=String(4-b);fb.className="fb-main js-tfb";
+      if(cuenta)for(let k=0;k<16;k+=4)tClick(bus,fin+k*paso,k===0);
+      if(cuenta)for(let b=0;b<4;b++)testProg(fin+b*4*paso,()=>{if(T!==x)return;fb.textContent=String(4-b);fb.className="fb-main js-tfb";
         if(b===0){x.t0=sig;rects.forEach(r=>r.classList.remove("ok","casi","mal","perdida"));if(modo==="prueba")luzKb(song.base+song.notas[0][1],"key-target",true);}});
       testVuelta(sig);}
     else testProg(fin+.1,testFin);
