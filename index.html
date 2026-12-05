@@ -685,8 +685,8 @@ Tono: claro, tranquilo y directo, como un profesor paciente.</pre>
   <div class="sec-head"><span class="label">Sonido en Ableton</span><h2>Dos sonidos para esta clase</h2></div>
   <p>Para leer y practicar notas conviene un sonido claro, en el que se oiga bien la altura de cada nota. He añadido dos sonidos nuevos a la gráfica de Drift de la Clase 1.</p>
   <div class="cols">
-    <div class="figure"><span class="label">Tono claro para practicar</span><p><b>Drift</b> con onda triangular, filtro abierto y sin efectos. Cada nota se distingue perfectamente: ideal para el lector y el dictado.</p><button class="btn sm" type="button" data-irdrift="lectura">Ver en la gráfica de Drift</button></div>
-    <div class="figure"><span class="label">Flauta electrónica, al estilo Kraftwerk</span><p>Florian Schneider tocaba la flauta antes de pasarse a las máquinas. <b>Drift</b> con onda senoidal, un poco de ruido y un vibrato lento con el LFO dan ese soplo electrónico.</p><button class="btn sm" type="button" data-irdrift="flauta">Ver en la gráfica de Drift</button></div>
+    <div class="figure"><span class="label">Tono claro para practicar</span><p><b>Drift</b> con onda triangular, filtro abierto y sin efectos. Cada nota se distingue perfectamente: ideal para el lector y el dictado.</p><button class="btn sm" type="button" data-irdrift="lectura">Ver la gráfica de Drift</button></div>
+    <div class="figure"><span class="label">Flauta electrónica, al estilo Kraftwerk</span><p>Florian Schneider tocaba la flauta antes de pasarse a las máquinas. <b>Drift</b> con onda senoidal, un poco de ruido y un vibrato lento con el LFO dan ese soplo electrónico.</p><button class="btn sm" type="button" data-irdrift="flauta">Ver la gráfica de Drift</button></div>
   </div>
   <div class="figure solo-lk">
     <span class="modo-tag">En Ableton</span>
@@ -1130,14 +1130,17 @@ function adsrSVG(e,color){ // [A ms, D ms, S %, R ms] dibujado a escala aproxima
 }
 function envTxt(n,e,c){return `<div class="knobs">${[["Attack",e[0]+" ms",Math.log10(1+e[0])/4],["Decay",e[1]+" ms",Math.log10(1+e[1])/4],["Sustain",e[2]+" %",e[2]/100],["Release",e[3]+" ms",Math.log10(1+e[3])/4]].map(x=>ctrl([n+" "+x[0],x[1],x[2],c])).join("")}</div>`;}
 let dsActual="kraftwerk";
-function pintaDrift(){
-  const p=DRIFT[dsActual];$("#driftNota").textContent=p.nota;
-  $("#driftZonas").innerHTML=ZONAS.map(([id,t,txt])=>{
+function zonasHTML(p){
+  return ZONAS.map(([id,t,txt])=>{
     let body;
     if(id==="env") body=`${adsrSVG(p.e1,"#2fd3e6")}${envTxt("Env 1",p.e1,p.e1c)}${adsrSVG(p.e2,"#f5a524")}${envTxt("Env 2",p.e2,p.e2c)}`;
     else body=`<div class="knobs">${p[id].map(ctrl).join("")}</div>`;
     return `<div class="dz"><h4>${t}</h4>${body}<p>${txt}</p></div>`;
   }).join("");
+}
+function pintaDrift(){
+  const p=DRIFT[dsActual];$("#driftNota").textContent=p.nota;
+  $("#driftZonas").innerHTML=zonasHTML(p);
   $$(".drift-sel button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ds===dsActual));
 }
 $$(".drift-sel button").forEach(b=>b.onclick=()=>{dsActual=b.dataset.ds;pintaDrift();if(driftSuena){paraDrift();oyeDrift();}});
@@ -1354,7 +1357,20 @@ function dictadoCheck(m){
 drawStaff($("#st-dictado"),{clef:"sol",notes:[],sp:50});
 
 /* ---- Sonidos de Drift de esta clase ---- */
-$$("[data-irdrift]").forEach(b=>b.onclick=()=>{dsActual=b.dataset.irdrift;pintaDrift();if(driftSuena)paraDrift();$("#driftGuia").scrollIntoView({behavior:"smooth"});});
+/* La gráfica de Drift se abre AQUÍ MISMO, debajo de los botones: nunca salta a otra parte de la página */
+$$("[data-irdrift]").forEach(b=>b.onclick=()=>{
+  const k=b.dataset.irdrift,caja=b.closest(".cols")||b.closest(".figure");
+  let pan=caja.nextElementSibling;
+  if(!pan||!pan.classList.contains("drift-aqui")){pan=document.createElement("div");pan.className="drift drift-aqui";caja.after(pan);}
+  if(pan.dataset.k===k&&!pan.hidden){pan.hidden=true;if(driftSuena)paraDrift();b.textContent="Ver la gráfica de Drift";return;}
+  $$("[data-irdrift]").forEach(x=>x.textContent="Ver la gráfica de Drift");b.textContent="Cerrar la gráfica";
+  if(driftSuena)paraDrift();dsActual=k;pintaDrift();
+  const p=DRIFT[k];pan.dataset.k=k;pan.hidden=false;
+  pan.innerHTML=`<div class="drift-play"><button class="btn sm" type="button">▶ Escúchalo</button><span class="nota">${p.nota}</span></div><div class="drift-zonas">${zonasHTML(p)}</div>
+    <span class="cap" style="color:var(--d-muted)">Naranja = lo que cambias respecto al Drift vacío. El resto, déjalo como está.</span>`;
+  const oir=pan.querySelector("button");
+  oir.onclick=()=>{if(driftSuena){paraDrift();oir.textContent="▶ Escúchalo";}else{dsActual=k;pintaDrift();oyeDrift();oir.textContent="■ Parar";}};
+});
 
 /* ---- Checklist de la Clase 2 ---- */
 const chk2=store.get("mo-check2",{});
