@@ -279,6 +279,9 @@ dt{font-weight:600} dd{margin:0;color:var(--muted)}
 <!-- REPASO MEZCLADO -->
 <section class="repaso" id="repaso"></section>
 
+<!-- CARGAR MIDI -->
+<section class="mimidi" id="mimidi"></section>
+
 <div class="mision" id="clase1">
   <span class="label">Clase 1 · Bloques 0 y 1 · Misión</span>
   <h2>El pulso de la máquina</h2>
@@ -1443,7 +1446,7 @@ const CLASICOS={
    notas:rep(4,b=>corcheas(b,b%2?[0,0,7,0,0,7,0,7]:[0,0,0,7,0,0,7,0]))}
  ]
 };
-Object.entries(CLASICOS).forEach(([cl,L])=>L.forEach((c,i)=>{c.id="cl"+cl+"-"+i;c.notas.sort((a,b)=>a[0]-b[0]);}));
+Object.entries(CLASICOS).forEach(([cl,L])=>L.forEach((c,i)=>{c.id="cl"+cl+"-"+i;c.g="Versión inventada al estilo de "+c.t+" · "+c.g;c.notas.sort((a,b)=>a[0]-b[0]);}));
 
 const SW=10,RX0=46,RH=22;
 // Piano roll como el de Ableton: una fila por nota, el tiempo de izquierda a derecha
@@ -1587,7 +1590,7 @@ function montaTest(sec,cl,L,cab){
 }
 $$("section.test").forEach(s=>montaTest(s,+s.dataset.cl));
 $$("section.clasicos").forEach(s=>{const k=s.dataset.cl;montaTest(s,k,CLASICOS[k],`<div class="sec-head"><span class="label">Final de la clase ${k}</span><h2>Toca con los clásicos</h2></div>
-  <p>Las líneas de bajo, riffs y melodías de los temas de esta clase, para tocarlas aquí mismo. Están <b>simplificadas a tu nivel</b> (y pasadas a Do para que caigan en lo que ya sabes): son <b>aproximaciones sacadas de oído</b>, no la partitura oficial. Cuando te salgan, pon el disco y tócalas encima.</p>`);});
+  <p>Las líneas de bajo, riffs y melodías de los temas de esta clase, para tocarlas aquí mismo. Ojo: <b>son versiones inventadas</b> al estilo de cada tema y simplificadas a tu nivel, <b>no la línea real</b>. Para practicar la de verdad, sácala con Ableton y ábrela en «Practica un MIDI», arriba del todo.</p>`);});
 renderPlayKb();
 
 
@@ -1672,6 +1675,62 @@ function montaRepaso(sec){
 }
 $$("section.gym").forEach(s=>montaGym(s,+s.dataset.cl));
 $$("section.repaso").forEach(montaRepaso);
+renderPlayKb();
+
+/* =================== CARGAR MIDI: practica cualquier .mid ===================
+   Un archivo .mid guarda eventos "nota pulsada / soltada" con tiempos en "ticks".
+   La cabecera dice cuántos ticks hay en una negra (ppq): con eso pasamos a semicorcheas. */
+function leeMidi(buf){
+  const d=new DataView(buf);let p=0;
+  const str=n=>{let s="";for(let i=0;i<n;i++)s+=String.fromCharCode(d.getUint8(p+i));p+=n;return s;};
+  const u32=()=>{const v=d.getUint32(p);p+=4;return v;},u16=()=>{const v=d.getUint16(p);p+=2;return v;};
+  const vlq=()=>{let v=0,b;do{b=d.getUint8(p++);v=(v<<7)|(b&127);}while(b&128);return v;};
+  if(str(4)!=="MThd")throw new Error("No es un archivo MIDI");
+  const hl=u32();u16();const ntr=u16(),ppq=u16();p=8+hl;
+  let tempo=500000;const pistas=[];
+  for(let t=0;t<ntr&&p<d.byteLength;t++){
+    if(str(4)!=="MTrk")break;const len=u32(),fin=p+len;let tick=0,run=0;const abiertas={},notas=[];
+    while(p<fin){
+      tick+=vlq();let st=d.getUint8(p);
+      if(st<0x80)st=run;else{p++;if(st<0xf0)run=st;}
+      if(st===0xff){const ty=d.getUint8(p++),l=vlq();if(ty===0x51&&l===3)tempo=(d.getUint8(p)<<16)|(d.getUint8(p+1)<<8)|d.getUint8(p+2);p+=l;}
+      else if(st===0xf0||st===0xf7){p+=vlq();}
+      else{const ty=st&0xf0,a=d.getUint8(p++),b=(ty===0xc0||ty===0xd0)?0:d.getUint8(p++);
+        if(ty===0x90&&b>0)abiertas[a]=tick;
+        else if((ty===0x80||ty===0x90)&&abiertas[a]!=null){notas.push([abiertas[a],a,tick-abiertas[a]]);delete abiertas[a];}}
+    }
+    p=fin;if(notas.length)pistas.push(notas);
+  }
+  if(!pistas.length)throw new Error("El archivo no tiene notas");
+  const ns=pistas.sort((a,b)=>b.length-a.length)[0].sort((a,b)=>a[0]-b[0]); // la pista con más notas
+  const q=ppq/4,t0=Math.floor(ns[0][0]/(q*16))*16; // empieza en el compás de la primera nota
+  const lo=Math.min(...ns.map(n=>n[1])),base=Math.floor(lo/12)*12;
+  let notas=ns.map(([tk,m,dur])=>[Math.round(tk/q)-t0,m-base,Math.max(1,Math.round(dur/q))]);
+  // Si dos notas caen en el mismo paso (acordes), nos quedamos con la más aguda: es la que se toca con la melodía
+  const porPaso={};notas.forEach(n=>{if(!porPaso[n[0]]||n[1]>porPaso[n[0]][1])porPaso[n[0]]=n;});
+  notas=Object.values(porPaso).filter(n=>n[0]<16*16).sort((a,b)=>a[0]-b[0]);
+  const bars=Math.max(1,Math.min(16,Math.ceil((notas[notas.length-1][0]+notas[notas.length-1][2])/16)));
+  return {notas,base:Math.max(24,Math.min(72,base)),bpm:Math.round(60000000/tempo),bars};
+}
+function montaMidi(sec){
+  sec.innerHTML=`<div class="sec-head"><span class="label">Tus temas de verdad</span><h2>Practica un MIDI</h2></div>
+  <p>Saca la línea real de un tema con Ableton (pista de audio → recorta el riff → clic derecho → <b>Convertir melodía en nueva pista MIDI</b> → corrige → clic derecho en el clip → <b>Exportar clip MIDI</b>) y ábrela aquí. Se convierte en una canción con Escuchar, Prueba tú y Loop. Se queda guardada en este navegador.</p>
+  <div class="figure">
+    <div class="transport"><label class="btn primary" style="cursor:pointer">📂 Cargar MIDI<input type="file" accept=".mid,.midi,audio/midi" class="js-mfile" hidden></label><span class="nofocus js-mest">Ningún archivo cargado todavía.</span></div>
+    <div class="js-mplayer"></div>
+  </div>`;
+  const pl=sec.querySelector(".js-mplayer"),est=sec.querySelector(".js-mest");
+  const pon=c=>{c.id="midi-"+c.t;c.g="Tu MIDI";c.txt=`Transcripción tuya · ${c.notas.length} notas. Si va muy rápido, usa «Más lento».`;
+    montaTest(pl,0,[c],"");pl.querySelector(".js-tsel").style.display="none";renderPlayKb();est.textContent="Cargado: "+c.t;};
+  const guardado=store.get("mo-midi",null);if(guardado)pon(guardado);
+  sec.querySelector(".js-mfile").onchange=async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{const c=leeMidi(await f.arrayBuffer());c.t=f.name.replace(/\.midi?$/i,"").replace(/[<>&]/g,"");store.set("mo-midi",c);pon(c);}
+    catch(err){est.textContent="No he podido leerlo: "+err.message+". Exporta el clip desde Ableton con clic derecho → Exportar clip MIDI.";}
+    e.target.value="";
+  };
+}
+$$("section.mimidi").forEach(montaMidi);
 renderPlayKb();
 })();
 </script>
