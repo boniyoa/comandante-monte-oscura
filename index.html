@@ -205,7 +205,6 @@ dt{font-weight:600} dd{margin:0;color:var(--muted)}
 .drift-sel{display:flex;flex-wrap:wrap;gap:.4rem}
 .drift-sel button{border:1px solid var(--d-line);background:var(--d-zone);color:var(--d-ink);padding:.45rem .7rem;font:600 .85rem var(--f-body)}
 .drift-sel button[aria-pressed="true"]{background:var(--d-orange);border-color:var(--d-orange);color:#111}
-.drift-zonas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.6rem}
 .dz{background:var(--d-zone);border:1px solid var(--d-line);padding:.6rem .7rem;display:grid;gap:.5rem;align-content:start;min-width:0}
 .dz h4{margin:0;font:600 .8rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--d-orange)}
 .dz p{font-size:.85rem;color:var(--d-muted);margin:0}
@@ -222,6 +221,61 @@ dt{font-weight:600} dd{margin:0;color:var(--muted)}
 .drift-play{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 .drift-play .nota{font-size:.85rem;color:var(--d-muted)}
 .drift .btn{border-color:var(--d-orange);background:var(--d-orange);color:#111}
+/* Panel de Drift con la colocación real de Ableton */
+.drift,.drift>*,.drift-zonas>*{min-width:0}
+.drift-zonas{display:grid;grid-template-columns:1fr;gap:.6rem}
+.dv-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #000;max-width:100%}
+.dv{width:max-content;background:#3b3d40;font:500 11px/1.2 var(--f-body);color:#d6d8dc}
+.dv-top{display:flex;align-items:center;gap:6px;background:#2a2b2e;padding:3px 8px;font-weight:700;font-size:12px;border-top:3px solid #f5a524}
+.dv-dot{width:11px;height:11px;border-radius:50%;background:#f5a524}
+.dv-body{display:flex;gap:4px;padding:5px;align-items:stretch}
+.dv-blk{background:#2c2e31;border-radius:6px;padding:5px 7px;display:grid;gap:6px;align-content:start}
+.dv-osc{background:#1f2023}
+.dv-in{display:flex;gap:8px}
+.dv-h{text-align:center;color:#c9ccd1;font-size:11px;display:flex;justify-content:space-between}
+.dv-h:only-child,.dv-blk>.dv-h{justify-content:center}
+.dv-osc .dv-h{justify-content:flex-end;padding-right:22px}
+.dv-glob{background:#2c2e31;justify-content:start}
+.dfila{display:flex;gap:6px;align-items:flex-start}
+.dcol{display:grid;gap:5px;justify-items:center}
+.dk{display:grid;justify-items:center;width:46px;text-align:center;gap:1px}
+.dk svg{width:30px;height:30px}
+.dk.big svg{width:44px;height:44px}
+.dk.big{width:56px}
+.dl{color:#c9ccd1;font-size:10.5px;white-space:nowrap}
+.dval{color:#f0f1f3;font-size:10.5px;white-space:nowrap}
+.dk.cambia .dval,.dm.cambia .dbox,.dbox.cambia,.dpct.cambia{color:#f5a524;font-weight:700}
+.dk.cambia svg{outline:1px dashed #f5a524;outline-offset:1px;border-radius:50%}
+.dm{display:grid;gap:2px;justify-items:start}
+.dbox{display:inline-flex;align-items:center;gap:3px;background:#17181a;border:1px solid #4a4d52;padding:1px 4px;color:#e9eaec;font-size:10.5px;white-space:nowrap}
+.dbox svg{width:14px;height:12px;color:#2fd3e6}
+.dm.cambia .dbox,.dbox.cambia{border-color:#f5a524}
+.dsm{font-size:10px}
+.dosc{display:grid;gap:3px;width:78px}
+.dpar{display:flex;gap:4px;margin-top:2px}
+.dpct{min-width:40px;font-size:10.5px;color:#2fd3e6}
+.dv-mix{display:grid;gap:5px;align-content:start;justify-items:start}
+.dmix{display:grid;grid-template-columns:16px 1fr 16px;grid-template-rows:auto auto;column-gap:4px;align-items:center}
+.dmix .dl{grid-column:2}.dmix .dnum{grid-column:2;grid-row:2}
+.dmix .dsq:first-child{grid-row:1/3}.dmix .dflt{grid-column:3;grid-row:1/3}
+.dsq{display:inline-grid;place-items:center;width:15px;height:20px;font-weight:700;font-size:10px;color:#111;border-radius:2px}
+.dsq.c1{background:#f5a524}.dsq.c2{background:#2fd3e6}.dsq.cn{background:#f07a86}
+.dsq.dr{background:#17181a;color:#f5a524;border:1px solid #f5a524;height:14px;margin-left:24px}
+.dsq.denv{background:#17181a;color:#2fd3e6;border:1px solid #2fd3e6;height:15px;margin-top:12px}
+.dgraf .adsr{max-width:220px;height:60px;display:block}
+.dtabs{display:flex;font-size:11px}.dtabs span{padding:1px 10px;border:1px solid #7fb6d6;color:#c9ccd1}
+.dtabs .on{background:#7fb6d6;color:#111;font-weight:700}
+.dv-desliza{font-size:.78rem;color:var(--d-muted)}
+@media (min-width:1000px){.dv-desliza{display:none}}
+.dv-cambios{background:var(--d-zone);border:1px solid var(--d-line);padding:.6rem .8rem;font-size:.88rem}
+.dv-cambios .dl{font-size:.85rem;white-space:normal;color:var(--d-ink)}
+.dv-cambios ol{margin:.4rem 0 0 1.2rem;padding:0;display:grid;gap:.15rem}
+.dv-cambios b{color:var(--d-orange)}
+.dv-ayuda{color:var(--d-muted);font-size:.85rem}
+.dv-ayuda summary{cursor:pointer;color:var(--d-ink)}
+.dv-ayuda dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem .8rem;margin:.5rem 0 0}
+.dv-ayuda dt{color:var(--d-orange);font-weight:600}
+@media (max-width:560px){.dv-ayuda dl{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -458,7 +512,7 @@ Tono: claro, tranquilo y directo, como un profesor paciente.</pre>
   <p>Ableton no trae «el sonido de Kraftwerk» en un botón, pero con sus instrumentos te acercas mucho. Estos son los ajustes de partida para esta clase. Con tu Live 12 Suite tienes todos los instrumentos y efectos que se nombran aquí.</p>
   <div class="figure" id="driftGuia" style="gap:.9rem">
     <span class="label">Gráfica · Drift paso a paso</span>
-    <p>Este es el panel de <b>Drift</b> tal como lo ves en Ableton, dividido por zonas. Elige un sonido y verás dónde poner cada rueda. Los valores en naranja son los que tienes que cambiar respecto al preset vacío de Drift; el resto déjalo como está. Pulsa «Escúchalo» para oír una aproximación hecha en esta página.</p>
+    <p>Este es el panel de <b>Drift</b> con la misma colocación que en Ableton: osciladores y Osc Mix, Filter, Envelopes, LFO y la zona global. Elige un sonido y verás dónde poner cada rueda. Los valores en naranja son los que tienes que cambiar respecto al preset vacío de Drift; el resto déjalo como está. Pulsa «Escúchalo» para oír una aproximación hecha en esta página.</p>
     <div class="drift">
       <div class="drift-sel" role="group" aria-label="Sonido">
         <button type="button" data-ds="kraftwerk" aria-pressed="true">Bajo frío · Kraftwerk</button>
@@ -1143,13 +1197,73 @@ function adsrSVG(e,color){ // [A ms, D ms, S %, R ms] dibujado a escala aproxima
 }
 function envTxt(n,e,c){return `<div class="knobs">${[["Attack",e[0]+" ms",Math.log10(1+e[0])/4],["Decay",e[1]+" ms",Math.log10(1+e[1])/4],["Sustain",e[2]+" %",e[2]/100],["Release",e[3]+" ms",Math.log10(1+e[3])/4]].map(x=>ctrl([n+" "+x[0],x[1],x[2],c])).join("")}</div>`;}
 let dsActual="kraftwerk";
+/* Panel de Drift con la MISMA colocación que en Ableton Live 12:
+   osciladores + Osc Mix | Filter | Envelopes | LFO/Mod | Global.
+   Los datos de cada sonido (DRIFT) no cambian: aquí solo se reparten en su sitio. */
 function zonasHTML(p){
-  return ZONAS.map(([id,t,txt])=>{
-    let body;
-    if(id==="env") body=`${adsrSVG(p.e1,"#2fd3e6")}${envTxt("Env 1",p.e1,p.e1c)}${adsrSVG(p.e2,"#f5a524")}${envTxt("Env 2",p.e2,p.e2c)}`;
-    else body=`<div class="knobs">${p[id].map(ctrl).join("")}</div>`;
-    return `<div class="dz"><h4>${t}</h4>${body}<p>${txt}</p></div>`;
-  }).join("");
+  const cambios=[];
+  const busca=(arr,k,n=0)=>{let c=0;for(const x of arr||[]) if(x[0]===k){if(c===n)return x;c++;}return null;};
+  const anota=(zona,nombre,v,c)=>{if(c)cambios.push(`<b>${zona}</b> › ${nombre}: <b>${v}</b>`);};
+  const ms=x=>x>=1000?(x/1000).toFixed(2)+" s":x+" ms";
+  const lg=x=>Math.log10(1+x)/4.3;
+  // Una rueda al estilo Ableton: nombre arriba, rueda, valor abajo
+  const K=(zona,nom,x,big)=>{const [_,v,f,c]=x||[nom,"0",0,0];anota(zona,nom,v,c);
+    return `<div class="dk${c?" cambia":""}${big?" big":""}"><span class="dl">${nom}</span>${knobSVG(f==null?0:f)}<span class="dval">${v}</span></div>`;};
+  // Un menú desplegable (forma de onda, Mode, fuentes de modulación)
+  const M=(zona,nom,v,c,sin)=>{anota(zona,nom,v,c);
+    return `<div class="dm${c?" cambia":""}">${sin?"":`<span class="dl">${nom}</span>`}<span class="dbox">${ondaSVG(v)}${v} ▾</span></div>`;};
+  const mod=s=>{const m=/^(.*?) · (.*)$/.exec(s||"");return m?[m[1],m[2]]:[s,""];};
+  // ---- Osciladores ----
+  const o1=busca(p.osc,"Osc 1"),o2=busca(p.osc,"Osc 2"),pm=busca(p.osc,"Pitch Mod");
+  const det=busca(p.osc,"Detune")||["Detune","0.00",0,0];
+  const [pmS,pmV]=pm?mod(pm[1]):["LFO","0 %"];
+  const osc=`<div class="dfila"><div class="dosc"><span class="dl">Osc 1</span>${M("Osc 1","forma de onda",o1[1],o1[3],1)}</div>${K("Osc 1","Oct",busca(p.osc,"Oct",0))}${K("Osc 1","Shape",busca(p.osc,"Shape"))}</div>
+    <div class="dfila"><div class="dosc"><span class="dl">Osc 2</span>${M("Osc 2","forma de onda",o2[1],o2[3],1)}</div>${K("Osc 2","Oct",busca(p.osc,"Oct",1))}${K("Osc 2","Detune",det)}</div>
+    <div class="dfila dpm"><div><span class="dl">Pitch Mod</span><div class="dpar">${M("Pitch Mod","fuente 1","Env 2",0,1)}${M("Pitch Mod","fuente 2",pmS,pm&&pm[3],1)}</div>
+      <div class="dpar"><span class="dpct">0.0 %</span><span class="dpct${pm&&pm[3]?" cambia":""}">${pmV}</span></div></div></div>`;
+  if(pm&&pm[3])anota("Pitch Mod","cantidad de "+pmS,pmV,1);
+  // ---- Osc Mix: 1, 2 y N (ruido), cada uno con su botón de envío al filtro ----
+  const fila=(n,cl,x)=>{const [nom,v,f,c]=x;anota("Osc Mix",nom,v,c);
+    return `<div class="dmix"><span class="dsq ${cl}">${n}</span><span class="dl">${nom}</span><span class="dbox dnum${c?" cambia":""}">${v}</span><span class="dsq ${cl} dflt">›</span></div>`;};
+  const mix=fila("1","c1",busca(p.mix,"Osc 1"))+`<span class="dsq dr">R</span>`+fila("2","c2",busca(p.mix,"Osc 2"))+fila("N","cn",busca(p.mix,"Noise"));
+  // ---- Filter ----
+  const ty=busca(p.filt,"Type"),[f1s,f1v]=mod(busca(p.filt,"Mod 1")[1]),[f2s,f2v]=mod(busca(p.filt,"Mod 2")[1]);
+  const fm1=busca(p.filt,"Mod 1"),fm2=busca(p.filt,"Mod 2");
+  const filt=`<div class="dfila">${K("Filter","Freq",busca(p.filt,"Freq"),1)}<div class="dcol">${M("Filter","Type",ty[1],ty[3])}${K("Filter","Key",["Key","0.00",0,0])}</div></div>
+    <div class="dfila">${K("Filter","Res",busca(p.filt,"Res"))}${K("Filter","HP",busca(p.filt,"HP"))}</div>
+    <div><span class="dl">Freq Mod</span><div class="dpar">${M("Freq Mod","fuente 1",f1s,0,1)}${M("Freq Mod","fuente 2",f2s,0,1)}</div>
+      <div class="dpar"><span class="dpct${fm1[3]?" cambia":""}">${f1v}</span><span class="dpct${fm2[3]?" cambia":""}">${f2v}</span></div></div>`;
+  anota("Freq Mod","cantidad de "+f1s,f1v,fm1[3]);anota("Freq Mod","cantidad de "+f2s,f2v,fm2[3]);
+  // ---- Envelopes ----
+  const env=(n,e,c)=>`<div class="dfila"><span class="dsq denv">${n}</span>${[["Attack",ms(e[0]),lg(e[0])],["Decay",ms(e[1]),lg(e[1])],["Sustain",e[2]+" %",e[2]/100],["Release",ms(e[3]),lg(e[3])]]
+      .map(x=>K("Env "+n,x[0],[x[0],x[1],x[2],c])).join("")}</div>`;
+  const envs=env(1,p.e1,p.e1c)+`<div class="dgraf">${adsrSVG(p.e1,"#2fd3e6")}</div>`+env(2,p.e2,p.e2c);
+  // ---- LFO ----
+  const lw=busca(p.lfo,"Wave")||["Wave","Sine",null,0];
+  const lfo=`<div class="dtabs"><span class="on">LFO</span><span>Mod</span></div>
+    <div class="dfila">${K("LFO","Rate",busca(p.lfo,"Rate"))}<div class="dcol"><span class="dbox dsm">Hz</span></div></div>
+    ${M("LFO","Wave",lw[1],lw[3],1)}<div class="dfila">${K("LFO","Amount",busca(p.lfo,"Amount"))}</div>`;
+  // ---- Global ----
+  const mo=busca(p.glob,"Mode");
+  const glob=`<div class="dfila"><div class="dcol">${M("Global","Mode",mo[1],mo[3])}<div class="dm"><span class="dl">Voices</span><span class="dbox">${mo[1]==="Mono"?"—":"32"}</span></div></div>${K("Global","Volume",busca(p.glob,"Volume"))}</div>
+    <div class="dfila">${K("Global","Drift",busca(p.glob,"Drift"))}<div class="dcol"><span class="dbox dsm">Legato</span>${K("Global","Glide",busca(p.glob,"Glide"))}</div></div>`;
+  const panel=`<div class="dv-wrap" tabindex="0" aria-label="Panel de Drift. Desliza a los lados para verlo entero."><div class="dv">
+    <div class="dv-top"><span class="dv-dot"></span>Drift</div>
+    <div class="dv-body">
+      <div class="dv-blk dv-osc"><div class="dv-h"><span></span><span>Osc Mix</span></div><div class="dv-in"><div>${osc}</div><div class="dv-mix">${mix}</div></div></div>
+      <div class="dv-blk"><div class="dv-h">Filter</div>${filt}</div>
+      <div class="dv-blk"><div class="dv-h">Envelopes</div>${envs}</div>
+      <div class="dv-blk">${lfo}</div>
+      <div class="dv-blk dv-glob">${glob}</div>
+    </div></div></div>`;
+  const lista=cambios.length?`<div class="dv-cambios"><span class="dl">Lo que tienes que cambiar en tu Drift, en este orden (de izquierda a derecha):</span><ol>${cambios.map(x=>`<li>${x}</li>`).join("")}</ol></div>`:"";
+  const ayuda=`<details class="dv-ayuda"><summary>Qué hace cada zona</summary><dl>${ZONAS.map(([,t,txt])=>`<dt>${t}</dt><dd>${txt}</dd>`).join("")}</dl></details>`;
+  return panel+`<span class="dv-desliza">Desliza el panel a los lados para verlo entero →</span>`+lista+ayuda;
+}
+// Iconito de forma de onda, como el de Drift
+function ondaSVG(n){
+  const d={Sine:"M1 6 Q4 -1 7 6 T13 6",Triangle:"M1 9 L4 2 L10 10 L13 4",Saw:"M1 10 L7 2 L7 10 L13 2",Rectangle:"M1 9 V3 H7 V9 H13 V3",Pulse:"M1 9 V3 H4 V9 H13"}[n];
+  return d?`<svg viewBox="0 0 14 12" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`:"";
 }
 function pintaDrift(){
   const p=DRIFT[dsActual];$("#driftNota").textContent=p.nota;
