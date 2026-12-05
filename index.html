@@ -1174,7 +1174,7 @@ $("#midiBtn").onclick=async()=>{
   audio();
   if(!navigator.requestMIDIAccess){avisoMidi(`<span class="mal">Este navegador no tiene MIDI.</span> Abre el archivo con <b>Google Chrome</b> o <b>Microsoft Edge</b> en el ordenador (Firefox, Safari y el móvil no sirven).`);return;}
   if(enMarco){avisoMidi(`<span class="mal">Aquí dentro el MIDI está bloqueado y el navegador ni siquiera lo pregunta.</span> Estás viendo el cuaderno dentro de otra página (claude.ai o la vista previa de Drive).
-    <ol><li>En tu Drive, clic derecho en «COMANDANTE MONTE OSCURA.html» → Descargar.</li><li>En la carpeta Descargas, clic derecho en el archivo → Abrir con → Google Chrome (o Edge).</li><li>Pulsa otra vez «Conectar Launchkey» y acepta el aviso de permiso.</li></ol>`);return;}
+    <ol><li>Abre tu web del cuaderno en GitHub, en una pestaña normal de Chrome o Edge: <a href="https://boniyoa.github.io/comandante-monte-oscura/" target="_blank" rel="noopener">boniyoa.github.io/comandante-monte-oscura</a>. No hace falta descargar nada.</li><li>Pulsa allí «Conectar Launchkey» y acepta el aviso de permiso.</li></ol>`);return;}
   const antes=await midiPermiso();
   if(antes==="denied"){avisoMidi(`<span class="mal">El permiso de MIDI está bloqueado para este archivo</span>, por eso no pregunta.
     <ol><li>Pulsa el icono que hay a la izquierda de la dirección (arriba, junto a «Archivo» o el candado).</li><li>Busca «Dispositivos MIDI» (o «Control total de dispositivos MIDI») y ponlo en <b>Permitir</b>.</li><li>Recarga la página (F5) y pulsa otra vez «Conectar Launchkey».</li></ol>
@@ -1189,7 +1189,7 @@ $("#midiBtn").onclick=async()=>{
 };
 // Si ya diste permiso otra vez, se conecta solo al abrir
 if(navigator.requestMIDIAccess&&!enMarco)midiPermiso().then(st=>{if(st==="granted")$("#midiBtn").click();});
-if(enMarco)$("#midiEstado").textContent="El Launchkey solo se conecta con el archivo descargado y abierto en Chrome o Edge. Pulsa el botón para ver cómo.";
+if(enMarco)$("#midiEstado").textContent="Aquí dentro el Launchkey no se conecta. Ábrelo desde tu web de GitHub (pulsa el botón para ver el enlace).";
 
 const enCampo=e=>/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=="checkbox"&&e.target.type!=="range";
 document.addEventListener("keydown",e=>{
