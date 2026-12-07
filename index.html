@@ -277,6 +277,11 @@ dt{font-weight:600} dd{margin:0;color:var(--muted)}
 .dv-ayuda dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem .8rem;margin:.5rem 0 0}
 .dv-ayuda dt{color:var(--d-orange);font-weight:600}
 @media (max-width:560px){.dv-ayuda dl{grid-template-columns:1fr}}
+#muteMis{position:fixed;right:16px;bottom:16px;z-index:9999;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  border:2px solid var(--ink);background:var(--surface);color:var(--ink);font:700 .85rem var(--f-body);padding:.55rem .8rem;border-radius:999px;
+  box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#muteMis[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+#muteMis:active{cursor:grabbing}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -916,6 +921,28 @@ dt{font-weight:600} dd{margin:0;color:var(--muted)}
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---- Botón flotante «Mis notas»: silencia solo lo que tocas tú (para tocar con Ableton) ----
+   Se arrastra a cualquier sitio y recuerda dónde lo dejaste. Lo que toca la página sigue sonando. */
+let misMute=store.get("mo-mute",false);
+const mb=document.createElement("button");mb.type="button";mb.id="muteMis";document.body.appendChild(mb);
+const pintaMute=()=>{mb.textContent=misMute?"🔇 Mis notas: silencio":"🔊 Mis notas: suenan";mb.setAttribute("aria-pressed",misMute);
+  mb.title=misMute?"Tus notas no suenan aquí (toca con Ableton). Pulsa para volver a oírlas.":"Pulsa para silenciar lo que tocas tú. Arrástralo para moverlo.";};
+const colocaMute=(x,y)=>{const r=mb.getBoundingClientRect();x=Math.max(4,Math.min(innerWidth-r.width-4,x));y=Math.max(4,Math.min(innerHeight-r.height-4,y));
+  mb.style.left=x+"px";mb.style.top=y+"px";mb.style.right="auto";mb.style.bottom="auto";return [x,y];};
+pintaMute();
+{const pos=store.get("mo-mute-pos",null);if(pos)requestAnimationFrame(()=>colocaMute(pos[0],pos[1]));}
+let arr=null;
+mb.addEventListener("pointerdown",e=>{const r=mb.getBoundingClientRect();arr={dx:e.clientX-r.left,dy:e.clientY-r.top,x0:e.clientX,y0:e.clientY,movido:false};mb.setPointerCapture(e.pointerId);});
+mb.addEventListener("pointermove",e=>{if(!arr)return;if(Math.abs(e.clientX-arr.x0)+Math.abs(e.clientY-arr.y0)>6)arr.movido=true;
+  if(arr.movido){e.preventDefault();colocaMute(e.clientX-arr.dx,e.clientY-arr.dy);}});
+mb.addEventListener("pointerup",e=>{if(!arr)return;const a=arr;arr=null;
+  if(a.movido){const r=mb.getBoundingClientRect();store.set("mo-mute-pos",[r.left,r.top]);return;}
+  misMute=!misMute;store.set("mo-mute",misMute);pintaMute();
+  if(misMute)voces.forEach(x=>{if(x.v){bassOff(x.v);x.v=null;}});});
+mb.addEventListener("pointercancel",()=>{arr=null;});
+mb.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();misMute=!misMute;store.set("mo-mute",misMute);pintaMute();}});
+addEventListener("resize",()=>{const r=mb.getBoundingClientRect();if(mb.style.left)colocaMute(r.left,r.top);});
 const NAMES=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const noteName=m=>NAMES[m%12]+(Math.floor(m/12)-2); // convención de Ableton: MIDI 60 = C3
 
@@ -1090,16 +1117,16 @@ $("#octDown").onclick=()=>cambiaOct(-12);$("#octUp").onclick=()=>cambiaOct(12);
 const keyRect=m=>({classList:{add:c=>$$(`.kb-host rect[data-m="${m}"]`).forEach(r=>r.classList.add(c)),remove:c=>$$(`.kb-host rect[data-m="${m}"]`).forEach(r=>r.classList.remove(c))}});
 function noteDown(id,m){
   if(voces.has(id))return;audio();
-  voces.set(id,{v:bassOn(m),m});keyRect(m)?.classList.add("key-down");
+  voces.set(id,{v:misMute?null:bassOn(m),m});keyRect(m)?.classList.add("key-down"); // silenciado: se ve y se corrige, pero no suena
   evaluar(m);lectorCheck(m);dictadoCheck(m);testCheck(m);
 }
-function noteUp(id){const x=voces.get(id);if(!x)return;bassOff(x.v);keyRect(x.m)?.classList.remove("key-down");voces.delete(id);}
+function noteUp(id){const x=voces.get(id);if(!x)return;if(x.v)bassOff(x.v);keyRect(x.m)?.classList.remove("key-down");voces.delete(id);}
 
 /* Pads de batería en pantalla */
 const dk=$("#drumkeys");
 ROWS.forEach(r=>{const b=document.createElement("button");b.type="button";b.innerHTML=`${r.n}<br><kbd>${r.k}</kbd>`;b.id="dk-"+r.id;
   b.onpointerdown=e=>{e.preventDefault();hitDrum(r.id)};dk.appendChild(b);});
-function hitDrum(id){audio();DRUMS[id](ctx.currentTime);const b=$("#dk-"+id);b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),110);}
+function hitDrum(id){audio();if(!misMute)DRUMS[id](ctx.currentTime);const b=$("#dk-"+id);b.classList.add("hit");setTimeout(()=>b.classList.remove("hit"),110);}
 
 /* ---------- Novation por MIDI (Web MIDI) ----------
    El navegador recibe los mensajes del teclado: "nota pulsada" (status 0x9n) y "nota soltada" (0x8n).
